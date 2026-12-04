@@ -13,10 +13,11 @@ The head coordinator sees a live board, scores, all records and every phone's st
    - Deploy.
 3. In the new project, open **Storage** and add an **Upstash Redis** database (the free plan is enough).
    Connect it to this project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you.
-4. In **Settings → Environment Variables**, add:
-   - `VOL_PIN`: the volunteer PIN (use at least 6 digits)
-   - `ADMIN_PIN`: your PIN (use at least 8 digits, and tell nobody)
-5. **Deployments → Redeploy** so the new settings take effect.
+4. Access (optional while testing):
+   - Volunteers need **no PIN** by default: they enter a name and pick their room.
+   - Head coordinator code is **0000** by default. Before the real event, set your own in
+     **Settings → Environment Variables**: `ADMIN_PIN` (8+ digits). Optionally `VOL_PIN` to make volunteers enter a PIN too.
+5. After changing any setting: **Deployments → Redeploy**.
 6. Open the site. If it says "Database not connected", step 3 is not done yet.
 
 After the event: download both CSVs from **Scores**, then delete the Vercel project and the database.
@@ -27,7 +28,7 @@ After the event: download both CSVs from **Scores**, then delete the Vercel proj
   This also measures their phone's clock. Then: browser menu → **Add to Home screen**.
 - Run a rehearsal with fake taps. Watch the **Phones** tab: everyone should show "✓".
 - When done: **Records → Wipe all records**. Unsent rehearsal taps on any phone are then refused automatically.
-- Puzzle laptops: in each puzzle page, ⚙ → 1111 → **Live board**: paste the site address, the volunteer PIN, pick the room, Save.
+- Puzzle laptops: in each puzzle page, ⚙ → 1111 → **Live board**: paste the site address (and the volunteer PIN, if you set one), pick the room, Save.
 
 ## On the day
 
@@ -59,4 +60,4 @@ Change the points, room names, puzzles or rotation in `config.js`.
 ```
 node dev.mjs
 ```
-Open http://localhost:3000 (test PINs: volunteer 1111, admin 0000). Data is kept in memory until you stop it.
+Open http://localhost:3000 (volunteers need no PIN, admin code 0000). Data is kept in memory until you stop it.

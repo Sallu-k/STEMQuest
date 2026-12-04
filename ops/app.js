@@ -137,7 +137,7 @@ function viewLogin() {
   return `<div class="card" style="margin-top:10px"><h2 style="margin-top:0">STEMQUEST · Live records</h2>
   <label>Your name</label><input id="lname" autocomplete="name" value="${esc(pick.name || '')}" placeholder="e.g. Ayaan">
   <label>Where are you?</label><div class="roles">${roles.map(([ro, rm, nm]) => `<button data-role="${ro}" data-room="${rm}" class="${pick.role === ro && (pick.room || '') === rm ? 'sel' : ''}">${esc(nm)}</button>`).join('')}</div>
-  <label>PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off">
+  <div style="display:${pick.role === 'admin' || pick.needPin ? 'block' : 'none'}"><label>${pick.role === 'admin' ? 'Admin code' : 'Volunteer PIN'}</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off"></div>
   <button class="btn go" id="lgo">Start</button>
   <p class="note">Do this once on good Wi-Fi before the event. It also checks your phone’s clock.</p>
   <p class="note" id="lerr" style="color:var(--bad)"></p></div>`;
@@ -152,7 +152,7 @@ function bindLogin() {
     err.textContent = 'Checking…';
     try {
       const r = await api('POST', '/api/login', {}, pin);
-      if (pick.role === 'admin' && r.role !== 'admin') return err.textContent = 'That is not the admin PIN.';
+      if (pick.role === 'admin' && r.role !== 'admin') return err.textContent = 'Wrong admin code.';
       me = { name, role: pick.role, room: pick.role === 'admin' ? '' : pick.room, pin };
       put('me', me); pick.name = name; put('pick', pick);
       await measureClock();
@@ -160,7 +160,10 @@ function bindLogin() {
       put('epochSeen', epoch);
       tab = null; save(); toast('Clock checked · phone is ' + Math.abs(clock.off / 1000).toFixed(1) + ' s ' + (clock.off > 0 ? 'slow' : 'fast'));
       render(true); sync();
-    } catch (e) { err.textContent = e.status === 401 ? 'Wrong PIN (or the PINs are not set on Vercel yet).' : e.status ? 'Server: ' + e.message : 'No connection. Move to better Wi-Fi and try again.'; }
+    } catch (e) {
+      if (e.status === 401 && !pick.needPin) { pick.needPin = true; put('pick', pick); render(true); return $('#lerr').textContent = 'This site needs a volunteer PIN. Ask the head coordinator.'; }
+      err.textContent = e.status === 401 ? 'Wrong PIN.' : e.status ? 'Server: ' + e.message : 'No connection. Move to better Wi-Fi and try again.';
+    }
   };
 }
 

@@ -106,7 +106,7 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
     <div class="script">When it opens: show the code screen, hand over the notebook page, message the Archivist “[Colour] lock open”.</div>
 <div class="live">
       <h3>Live board (optional)</h3>
-      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="Volunteer PIN" style="width:130px"><select id="rRoom"><option value="IC">Innovation Centre</option><option value="LIB">Library</option><option value="DL">Digital Lab</option><option value="AL">Analog Lab</option></select><button id="rSave">Save</button></div>
+      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="PIN (if any)" style="width:130px"><select id="rRoom"><option value="IC">Innovation Centre</option><option value="LIB">Library</option><option value="DL">Digital Lab</option><option value="AL">Analog Lab</option></select><button id="rSave">Save</button></div>
       <div class="lr">Team in the room now:
         <button data-rteam="Blue" style="background:#2f6fd6">Blue</button><button data-rteam="Yellow" style="background:#c99a0e">Yellow</button><button data-rteam="Red" style="background:#d23a3a">Red</button><button data-rteam="Green" style="background:#2e9b5b">Green</button>
         <span id="rStat"></span></div>
@@ -858,11 +858,11 @@ const rpSave=()=>{localStorage.setItem('sq_live',JSON.stringify(RP.cfg));localSt
 function rpShow(){ const s=$('rStat'),c=RP.cfg; if(!s)return;
   s.textContent=(!c.url?'Not linked':(c.team?'Next solve counts for '+c.team:'Pick the team'))+' · '+(RP.q.length?'⏳ '+RP.q.length+' waiting to send':(c.url?(RP.ok?'✓ online':'offline'):''));
   document.querySelectorAll('[data-rteam]').forEach(b=>b.classList.toggle('on',b.dataset.rteam===c.team)); }
-async function rpSync(){ const c=RP.cfg; if(!c.url||!c.pin){rpShow();return;}
+async function rpSync(){ const c=RP.cfg; if(!c.url){rpShow();return;}
   const base=c.url.trim().replace(/\/+$/,'');
   try{ const t0=Date.now(),r=await fetch(base+'/api/time',{cache:'no-store'}),j=await r.json(),t1=Date.now();
     if(!r.ok)throw 0; RP.off=j.now-(t0+t1)/2; RP.ep=j.epoch; RP.q.forEach(e=>{if(e.ep==null)e.ep=j.epoch;});
-    if(RP.q.length){ const p=await fetch(base+'/api/events',{method:'POST',headers:{'content-type':'application/json','x-pin':c.pin},body:JSON.stringify({events:RP.q,device:{id:c.dev,by:'Puzzle laptop',role:'puzzle',room:c.room,off:Math.round(RP.off),pending:0}})});
+    if(RP.q.length){ const p=await fetch(base+'/api/events',{method:'POST',headers:{'content-type':'application/json','x-pin':c.pin||''},body:JSON.stringify({events:RP.q,device:{id:c.dev,by:'Puzzle laptop',role:'puzzle',room:c.room,off:Math.round(RP.off),pending:0}})});
       const k=await p.json(); if(!p.ok)throw 0; const done=new Set([...k.ok,...k.bad.map(b=>b.id)]); RP.q=RP.q.filter(e=>!done.has(e.id)); rpSave(); }
     RP.ok=true; }catch(e){ RP.ok=false; }
   rpShow(); }

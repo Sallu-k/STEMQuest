@@ -1,14 +1,12 @@
 // Local test server: serves the site and runs /api/* the way Vercel does.
 // Uses an in-memory store unless KV_REST_API_URL / KV_REST_API_TOKEN are set.
-//   node dev.mjs            → http://localhost:3000   (test PINs: volunteer 1111, admin 0000)
+//   node dev.mjs            → http://localhost:3000   (volunteers open, admin code 0000)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-process.env.VOL_PIN ??= '1111';
-process.env.ADMIN_PIN ??= '0000';
 const root = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT) || 3000;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
@@ -36,4 +34,4 @@ http.createServer(async (req, res) => {
   } catch {
     res.statusCode = 404; res.end('not found');
   }
-}).listen(port, () => console.log(`STEMQUEST ops on http://localhost:${port}  (volunteer PIN ${process.env.VOL_PIN}, admin PIN ${process.env.ADMIN_PIN})`));
+}).listen(port, () => console.log(`STEMQUEST ops on http://localhost:${port}  (volunteers open, admin code ${process.env.ADMIN_PIN || '0000'})`));

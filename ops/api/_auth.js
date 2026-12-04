@@ -1,10 +1,11 @@
-// PINs live only on the server (Vercel environment variables VOL_PIN and ADMIN_PIN).
+// Admin code: Vercel environment variable ADMIN_PIN, or 0000 if it is not set (testing only).
+// Volunteers: open to anyone, unless VOL_PIN is set on Vercel; then they need that PIN.
+const ADMIN = () => process.env.ADMIN_PIN || '0000';
 export function roleOf(req) {
   const pin = String(req.headers['x-pin'] || '');
-  if (!pin) return null;
-  if (process.env.ADMIN_PIN && pin === process.env.ADMIN_PIN) return 'admin';
-  if (process.env.VOL_PIN && pin === process.env.VOL_PIN) return 'vol';
-  return null;
+  if (pin && pin === ADMIN()) return 'admin';
+  if (!process.env.VOL_PIN) return 'vol';
+  return pin === process.env.VOL_PIN ? 'vol' : null;
 }
 
 // Puzzle laptops may open their page from a file, so the API allows any origin.
