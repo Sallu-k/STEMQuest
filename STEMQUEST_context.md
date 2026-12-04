@@ -45,7 +45,7 @@ Paste or attach this file at the start of a new chat. It summarises everything d
 | Girls 1 | Red | Digital Lab | EC Lab | Innovation Centre |
 | Girls 2 | Green | EC Lab | Digital Lab | Library |
 
-**Route change (Dec 2026):** after the second venue, teams no longer go straight back to SH2. Library → Digital Lab and Digital Lab → Library; Innovation Centre → EC Lab and EC Lab → Innovation Centre. The organisers have made the matching "where next" clue images themselves (`lib to dig.png`, `Dig to lib.png`, `innov to ec.png`, `ec to innov.png`). What happens at Venue 3 is not yet recorded here; the timeline below still shows the old plan.
+**Route change (Dec 2026):** after the second venue, teams no longer go straight back to SH2. Library → Digital Lab and Digital Lab → Library; Innovation Centre → EC Lab and EC Lab → Innovation Centre. The organisers have made the matching "where next" clue images themselves (in `story/images/`: `lib to dig.png`, `Dig to lib.png`, `innov to ec.png`, `ec to innov.png`). What happens at Venue 3 is not yet recorded here; the timeline below still shows the old plan.
 
 Each venue holds exactly one team at a time, so the same puzzle is reused for both teams that visit a venue and copying is impossible.
 
