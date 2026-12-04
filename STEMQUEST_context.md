@@ -36,14 +36,16 @@ Paste or attach this file at the start of a new chat. It summarises everything d
 | Innovation Centre (IC) | Boys' venue, 2 puzzles |
 | Library (LIB) | Boys' venue, 2 puzzles |
 | Digital Lab (DL) | Girls' venue, 2 puzzles |
-| Analog Lab (AL) | Girls' venue, 2 puzzles |
+| EC Lab (EC) | Girls' venue, 2 puzzles (called EC Lab in older notes) |
 
-| Team | File colour | Venue 1 (Block A) | Venue 2 (Block B) |
-|---|---|---|---|
-| Boys 1 | Blue | Innovation Centre | Library |
-| Boys 2 | Yellow | Library | Innovation Centre |
-| Girls 1 | Red | Digital Lab | Analog Lab |
-| Girls 2 | Green | Analog Lab | Digital Lab |
+| Team | File colour | Venue 1 (Block A) | Venue 2 (Block B) | Venue 3 (after Venue 2, changed Dec 2026) |
+|---|---|---|---|---|
+| Boys 1 | Blue | Innovation Centre | Library | Digital Lab |
+| Boys 2 | Yellow | Library | Innovation Centre | EC Lab |
+| Girls 1 | Red | Digital Lab | EC Lab | Innovation Centre |
+| Girls 2 | Green | EC Lab | Digital Lab | Library |
+
+**Route change (Dec 2026):** after the second venue, teams no longer go straight back to SH2. Library → Digital Lab and Digital Lab → Library; Innovation Centre → EC Lab and EC Lab → Innovation Centre. The organisers have made the matching "where next" clue images themselves (`lib to dig.png`, `Dig to lib.png`, `innov to ec.png`, `ec to innov.png`). What happens at Venue 3 is not yet recorded here; the timeline below still shows the old plan.
 
 Each venue holds exactly one team at a time, so the same puzzle is reused for both teams that visit a venue and copying is impossible.
 
@@ -54,8 +56,8 @@ Each venue holds exactly one team at a time, so the same puzzle is reused for bo
 - Mirza built **HELIX-SHIELD**: 4 puzzle locks in the rooms where he worked, 1 encrypted page left with the Archivist (the hostage puzzle), 5 notebook pages describing a traitor, and a security system that marks suspects.
 - **Key announced rule:** "Mirza's system will mark those it suspects. It is never certain. It always marks more than one." Each of SHIELD's 5 traps marks two teams; only the traitor is caught by every trap (this justifies the twin teams).
 - Lockdown explains runner + hostages; solving a lock = Keeper tells the Archivist the lock vouches for the team = one more member cleared.
-- Hint round: sealed envelopes from the Buyer arrive at each venue (Keepers hand over whatever arrives without reading). The offer letter + Shadow card (code to Mirza's last lock, already cracked by the Buyer) go to the fastest team; others get the informant's puzzle + hint token and the 2 extra pages = the Buyer's forgeries (copied page numbers, single underline) framing one team.
-- **Code Red:** Mirza found dead; SHIELD detects the cloned investigator pass, cuts power (lights off) and reissues every pass, pen and file copy (kit bags); its traps mark suspects. Newspaper leaks the death; the Buyer stopped the papers to one building wing (the imposter's gender wing = imposter + Twin A). Coffee ring/red clip = Buyer bribed the print room to frame Twin C.
+- Hint round: sealed envelopes from the Buyer arrive at each venue (Keepers hand over whatever arrives without reading). The offer letter + Shadow card (code to Mirza's last lock, already cracked by the Buyer) go to the fastest team; others get the informant's puzzle + hint token and the 2 extra pages = fake pages planted by the helper (reused page numbers 43/44, single underline): a coffee ring and a paper clip, each pointing at a different innocent team.
+- **Code Red:** Mirza found dead; SHIELD detects the cloned investigator pass, cuts power (lights off) and reissues every pass, pen and file copy (kit bags); its traps mark suspects. Newspaper leaks the death; the Buyer stopped the morning delivery to one building wing (the imposter's gender wing = imposter + Twin A), so that wing gets a different city paper, THE CITY HERALD, with word-for-word the same news (subtler option: same paper, different font). Both papers print a leaked phone chat in which the helper admits planting the coffee and paper-clip clues (plain words, not a riddle).
 - Twist is an escalation, not a reversal (rejected: "he faked his death"). Round 4: the Archivist presides; Inquiry card = reading SHIELD's logs; ballots = jurors.
 
 ## 5. Round 3 flow (60 minutes; L9 dropped)
@@ -84,30 +86,49 @@ Unlock: team of 4 = 3 hostages (P1 releases 1, P2 releases 2); team of 3 = 2 hos
 - **Envelope 2 (Buyer's hint envelope)** for everyone else: Informant Note puzzle (solve in 5 min → 1 hint token) + 2 extra pages (the fakes), given whether solved or not.
 - No acceptance by T+30 → no imposter.
 
-## 6. Clue system (5 real + 2 fake)
+## 6. Clue system (5 real + 2 fake) — revised Dec 2026
 
-After the imposter is known, the 3 innocent teams get roles:
-- **Twin A** = other team of the imposter's gender
-- **Twin B** = one team of the other gender
-- **Twin C (prime suspect)** = the other team of the other gender; fakes aimed here
+**Delivery:** every solved venue gives one printed **notebook page** from Mirza: front = an easy riddle naming the **next venue**, back = an easy riddle giving **one clue** about the imposter. The hostage puzzle page has a clue only. Real pages: signed **R.M. underlined twice**; fakes: **single underline** and **reused page numbers 43 and 44**.
 
-| Page | Source | Text | Tell (in Code Red kit) | Imp | A | B | C |
-|---|---|---|---|---|---|---|---|
-| R1 p.41 | Puzzle 1 | "The one who helped them writes in blue." | Blue pen | ✓ | ✓ | | |
-| R2 p.42 | Puzzle 2 | "Their file is a shade darker than it should be." | Darker file copy (blue→navy, yellow→mustard, red→maroon, green→dark green) | ✓ | | ✓ | |
-| R3 p.43 | Hostage puzzle | "Their badge did not print cleanly." | Glitched ID card | ✓ | | | ✓ |
-| R4 p.44 | Puzzle 3 | "They never read the news. They were the news." | No newspaper at Code Red | ✓ | ✓ | | |
-| R5 p.45 | Puzzle 4 / Shadow | "They tore a corner from my page." | Torn corner on file cover | ✓ | | ✓ | |
-| F1 p.43 | Hint round | "The helper's file has a coffee ring on it." | Coffee ring on file | | | | ✓ |
-| F2 p.44 | Hint round | "The helper fastens papers with a red clip." | Red binder clip | | | | ✓ |
+| Page | Given at | Next venue (riddle) | Clue | Tell in the kit | Imp | A | B | C |
+|---|---|---|---|---|---|---|---|---|
+| p.41 | Innovation Centre | Library | "One file came back a shade too dark" | Darker file copy | ✓ | | ✓ | |
+| p.42 | Library (+ I'M POSTER on the wall) | Innovation Centre | "Every badge carries a number. Innocent numbers grow like computer memory: 2, 4, 8, 16 … keep doubling." (512 = 2⁹ is on it; 526 is not). The numbers are never named, so every badge is suspect | ID card No. 526 (all innocents 512) | ✓ | | | |
+| p.43 | SH2 hostage puzzle | — | "Soon the whole city will read about me. The words will be the same for everyone, but the helper's news comes from a different press." | Gets THE CITY HERALD instead of THE DAILY CIRCUIT at Code Red | ✓ | ✓ | | |
+| p.44 | Digital Lab | EC Lab | "The helper's pen changes its coat halfway down" | Pen taped in two colours (top half / bottom half) | ✓ | ✓ | | |
+| p.45 | EC Lab | Digital Lab | "Every badge should print clean and clear. One badge stutters, its letters GLITCHED." | Glitched ID card (only 2 exist: imposter 526, Twin C 512) | ✓ | | | ✓ |
+| F p.43 | Hint-round envelope | — | "Look for a brown ring on a file" | Coffee ring on file | | | ✓ | |
+| F p.44 | Hint-round envelope | — | "The helper keeps their pages together with a paper clip" | Paper clip | | | | ✓ |
 
-Counts: Imposter 5, Twin C 3 (1 real + 2 fake), Twin A 2, Twin B 2.
+**Second-visit pages:** at a team's second venue the Keeper hands a second-visit page: "Where next" now sends the team to its Venue 3 (see the route change in §3; previously back to the Seminar Hall), and "What I saw" gives a clue from the other gender's venues. New page numbers, so only the fakes reuse numbers.
 
-Spotting fakes: real pages signed "R.M." **double underlined**, fakes single underlined (the newspaper mentions this habit); fakes **reuse page numbers 43 and 44**.
+| Venue | 1st visit | 2nd visit |
+|---|---|---|
+| Innovation Centre | p.41 darker file (Blue) | p.46 glitched card (Yellow) |
+| Library | p.42 badge number (Yellow) | p.47 pen (Blue) |
+| Digital Lab | p.44 pen (Red) | p.48 darker file (Green) |
+| EC Lab | p.45 glitched card (Green) | p.49 badge number (Red) |
 
-Newspaper (Code Red): "Dr. Rehan Mirza, missing since last night, was found dead… killer used a pass issued only to the investigation teams… signed every page R.M., underlined twice… pages found from now on may have been planted." Delivered to all **except the imposter and Twin A** ("Sorry, we've run out"). If no imposter: everyone gets a version ending "Police are still checking whether anyone inside helped."
+So Blue gets file + pen, Yellow badge + glitch, Red pen + badge, Green glitch + file; every venue clue reaches one boys' and one girls' team. Everyone pools evidence in Round 4.
 
-### Lookup and kit bags (head coordinator only)
+**Kit bags (Code Red)**
+
+| Role | Pen tape | File copy | ID card | Newspaper | Decoy | Matches |
+|---|---|---|---|---|---|---|
+| Imposter | Changes colour | Darker | 526, glitched | City Herald | — | 5 real |
+| Twin A | Changes colour | Normal | 512, clean | City Herald | — | 2 real |
+| Twin B | One colour | Darker | 512, clean | Daily Circuit | Coffee ring | 1 real + 1 fake |
+| Twin C | One colour | Normal | 512, glitched | Daily Circuit | Paper clip | 1 real + 1 fake |
+
+**Hints that the fakes are fake:** double vs single underline and reused page numbers (the newspaper mentions the double-underline habit); the newspaper's leaked chat (helper: "A coffee ring on one team's file and a paper clip on another team's papers. Those clues are fake."). The leaked chat is in both papers, so every team can learn the fakes.
+
+Newspaper (Code Red): reports Mirza's death ("found dead early today, a day after he went missing… signed every page of his notebook R.M., underlined twice… Police have not yet said how he died.") plus one screenshot of a leaked chat in which the helper admits the coffee and paper-clip clues are fake. It does not point at the imposter. THE DAILY CIRCUIT (serif) goes to Twin B and Twin C; THE CITY HERALD (condensed sans-serif, different layout, same words and chat) goes to the imposter and Twin A. If no imposter: everyone gets a version without the chat, ending "Police are still checking whether anyone inside helped."
+
+**I'M POSTER** (Library wall + a copy on the EC Lab wall): looks like an ordinary "RULES OF THIS ROOM" notice signed "Posted by: I'M POSTER" (say it fast). Hidden rules: same colour cover (darker file), one ink cap to tip (two-tone pen), membership numbers on the ladder 2, 4, 8, 16 … (badge 526), a badly printed card is not valid (glitched ID), notice who printed the paper (different newspaper); mixed with normal rules.
+
+Image prompts for every printed paper (notebook pages, fakes, poster, newspaper, ID cards, offer letter, Shadow card, Informant Note): `docs/image_prompts.md`.
+
+### Lookup (head coordinator only)
 
 | Imposter | Twin A | Twin B | Twin C |
 |---|---|---|---|
@@ -116,14 +137,7 @@ Newspaper (Code Red): "Dr. Rehan Mirza, missing since last night, was found dead
 | Red | Green | Blue | Yellow |
 | Green | Red | Yellow | Blue |
 
-| Role | Pen | File copy | ID card | Newspaper |
-|---|---|---|---|---|
-| Imposter | Blue | Darker, torn corner | Glitched | None |
-| Twin A | Blue | Normal | Clean | None |
-| Twin B | Black | Darker, torn corner | Clean | Yes |
-| Twin C | Black | Normal, coffee ring, red clip | Glitched | Yes |
-
-16 bags pre-packed (4 per colour). No imposter: use the first-offered team's row but give it a plain bag; all get the "still checking" newspaper.
+16 bags pre-packed (4 per colour). No imposter: use the first-offered team's row but give it a plain bag; all get the "still checking" newspaper (no leaked chat).
 
 ## 7. Round 4 – The Endgame (SH2, ~30 min)
 
@@ -162,25 +176,30 @@ Boys' and girls' venues mirror each other, so all teams solve the same 4 venue p
 | Story place | Boys | Girls | Solo | Team |
 |---|---|---|---|---|
 | Mirza's workbench | Innovation Centre | Digital Lab | Resistor Lock | Arduino Vault |
-| Mirza's study | Library | Analog Lab | Code Notes | Picture Restore |
-| Quarantine | SH2 hostages | SH2 hostages | The Witness Page (paper, 3 people, up to 20 min) | |
+| Mirza's study | Library | EC Lab | Code Notes | Picture Restore |
+| Quarantine | SH2 hostages | SH2 hostages | Mirza's Crossword (paper, 2–3 people, replaces the Witness Page) | |
 | Buyer's envelope | Venue 1, hint round | Venue 1, hint round | Informant Note (5 min) | |
 
 - **Resistor Lock:** 4 real resistors (4.7k, 1k, 820, 220); add first two digits, keep last digit → **1104** opens a padlocked drawer box.
 - **Arduino Vault (fixed):** pre-built button box (Arduino sealed inside; teams never touch wiring): 4 buttons — blue D2, green D4, red D7, yellow D8 — green/red LED, USB to laptop Serial Monitor. Sequence card of 5 questions → pins **4,7,8,2,8**; printed circuit diagram maps pins to colours → **green, red, yellow, blue, yellow**; correct → "VAULT OPEN. KEY: **HX-4782**"; wrong press → red LED, reset. Printed fallback card.
 - **Code Notes:** 6 Python snippets → 83,72,73,69,76,68 → **SHIELD**.
-- **Picture Restore:** existing Clear the Picture HTML; final image = HELIX prototype (bottle + sensor); code word **HELIX**. Fix: remove old destinations/clues; same main set for both teams (drop "simple" card).
-- **Witness Page:** 7 element riddles (1 decoy: hydrogen) → Cl, O, Ne, P, As, S; register logic clues order them → **CLONE PASS** (foreshadows the cloned pass).
+- **Picture Restore (physics version, `puzzles/picture-restore/`):** laptop page; 5 two-step physics questions, any order, each repairs a fifth of a pixel photo of Mirza's notebook signature (R, dot, M, dot, then the two underlines last). Reveal = the common clue for every team: **real pages are signed R.M., underlined twice; a single underline is a fake** (backs up the newspaper and exposes the coffee/paper-clip fake pages). No HELIX picture or code word any more; HELIX only appears in the question wording. Q1 Electricity: 9 V battery, LED takes 2 V, 20 mA → resistor **350** Ω. Q2 Motion: 40 kg cart, 0→6 m/s in 3 s → **80** N. Q3 Energy: 12 V, 0.5 A, 10 min → **3600** J. Q4 Pressure: 300 kg tank on 0.5 m², g=10 → **6000** Pa. Q5 Circuits (hard): 24 V, 9 Ω in series with 6 Ω ∥ 6 Ω, power in the 9 Ω → **36** W. Number answers ignore typed units. Wrong answer locks that card 5 s; tip after 2 misses; ⟲ Reset (PIN 1111). Printed: Mirza's Formula Sheet (participants, 1 page, no answers) + Keeper card (answers, common slips 450/60/600/48). Teams need pens, paper and a calculator. Keeper still hands over the venue's notebook page (What I saw + where next).
+- **Four Chips (gate identification, Digital Lab only, `puzzles/gate-board/build_ident.mjs` → `gate_ident_print.pdf`):** 4 circuits on the Micro Logics ML-444T, one gate each, chips covered; teams test all 4 switch settings and match the chip table → **7408 · 7432 · 7408 · 7402** (AND, OR, AND, NOR). **Bonus for early finishers (3+ min left):** "Mirza's Light Code" card: 10 rows of switch settings for circuits 1–4 → four lights → 16-entry light-pattern code book → letters spelling that team's imposter tell. Card **DL-1** (Red, first visit) → **TWO TONE PEN** (p.44 tell); card **DL-2** (Green, second visit) → **DARKER FILE** (p.48 tell). Extra, not a lock: no hints, Keeper takes the card back, notebook page still handed over. PDF = team card, Keeper card, setup, DL-1, DL-2 (5 pages).
+- **Morse Lock (Arduino, built and committed, `puzzles/morse-lock/`):** 4 colour words (red, blue, white, yellow) played as short/long beeps; teams decode and press the 4 colour buttons in order. Web page with Keeper panel, demo, reset, auto-reconnect; LED on pin 13 lights between letters. See `KEEPER_GUIDE.md`. Printed team card `morse_card_print.pdf`: A5, 2 per A4 landscape (cut in the middle); steps, A–Z chart, the 4 colours, 4 write-in word columns.
+- **Mirza's Crossword (hostage puzzle, `puzzles/hostage-crossword/build.py` → `hostage_crossword_team.pdf` + `hostage_crossword_keeper.pdf`):** 13 everyday words with school-style clues that fit the story, no tell objects (SCIENTIST, MISSING, WATER, NOTEBOOK, LIBRARY, LOCK, KEY, SECRET, CLUE, DETECTIVE, CAMERA, PHOTO, ENVELOPE); 6 grey squares spell **HELPER**. Reward: 2 **fake** pages, deliberately vague, single underline, reused numbers: F p.43 “The helper’s day always starts the same way, and their papers remember every morning of it.” (coffee ring) and F p.44 “The helper hates loose ends. Everything they carry is held together, nothing out of place.” (paper clip). Two 1-page PDFs: team sheet and Keeper key (fake page texts are on the Keeper key; the fake pages themselves are made separately). **Open:** whether the real p.43 (newspaper tell) is still given here, and whether the hint-round envelope still carries its own coffee/paper-clip fakes.
+- **Witness Page (replaced by the crossword):** 7 element riddles (1 decoy: hydrogen) → Cl, O, Ne, P, As, S; register logic clues order them → **CLONE PASS** (foreshadows the cloned pass).
 - **Informant Note** (in the Buyer's hint envelope): Caesar +3 "WKH SDJHV DUH WUXH" → **THE PAGES ARE TRUE** (ironic; comes with the forged pages); earns 1 hint token.
 - **Backups:** Round 3 Quiz (FILE WAS NEW), Gate Decoder (POISON); printed versions of the vault card and Picture Restore questions.
 
-Still to build: Arduino sketch, printable sheets for Resistor Lock, Code Notes, Witness Page, Informant Note, hint cards, answer keys, score slips, ballots.
+Still to build: printable sheets for Resistor Lock, Code Notes, Witness Page, Informant Note; notebook pages, I'M POSTER, newspaper, ID cards (image prompts ready in `docs/image_prompts.md`); answer keys, score slips, ballots, kit-packing sheet.
 
 ## 11. Open items
 
 - Team size (3 or 4); real Round 3 start time and block lengths.
-- Finalise and build the puzzles; update Clear the Picture cards; blank quiz copies.
-- Print notebook pages (real 41–45 double underline; fakes 43, 44 single), both newspapers, offer letters, Shadow cards, score slips; pack 16 kit bags.
+- Finalise and build the puzzles; blank quiz copies.
+- Confirm: EC Lab = the old Analog Lab; whether the Morse Lock replaces the Arduino Vault design above; the hostage-puzzle clue (currently "older newspaper edition").
+- Badge riddle strength: glitched + 526 together identify the imposter from ID cards alone; decide if that is acceptable.
+- Print notebook pages (real 41–49 double underline (46–49 = second-visit pages); fakes 43, 44 single), both newspapers (Daily Circuit + City Herald) and the no-imposter version, offer letters, Shadow cards, score slips; pack 16 kit bags.
 - Round 2 categories with answer lists.
 - Check lights can be switched off in all venues (else siren clip).
 - Volunteer briefing: release messages, hint-round envelopes, Code Red steps, newspaper excuse.

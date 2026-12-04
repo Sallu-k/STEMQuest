@@ -48,6 +48,8 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
 .keeper button{background:#2b1f23;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
 .bar{height:10px;background:#0004;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#2e9b5b;transition:width .2s}
 .log{white-space:pre-wrap;font:13px ui-monospace,Consolas,monospace;color:var(--dim);max-height:120px;overflow:auto;background:#0004;border-radius:8px;padding:8px}
+.wk{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:9}
+.wk button{background:#0007;border:1px solid #2e9b5b;color:#a9cbb6;padding:8px 14px;border-radius:10px;cursor:pointer;font:600 15px system-ui}
 .win{position:fixed;inset:0;background:#06110bf2;display:none;place-items:center;text-align:center;z-index:9}
 .win.show{display:grid}
 .win h2{font-size:42px;letter-spacing:.2em;margin:0;color:#7be0a2}
@@ -249,7 +251,7 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
   </section>
 </main>
 
-<div class="win" id="win"><div><h2>LOCK OPEN</h2><p style="font:italic 24px Georgia,serif;color:#e3f4ea">This lock now vouches for your team.</p><div class="code" id="code"></div><p>The serial number of the first HELIX, stamped where only a listener would find it.<br>Write it down.</p><p style="color:#7be0a2;font-weight:700">Show this screen to the Keeper.</p><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div></div>
+<div class="win" id="win"><div><h2>LOCK OPEN</h2><p style="font:italic 24px Georgia,serif;color:#e3f4ea">This lock now vouches for your team.</p><div class="code" id="code"></div><p>The serial number of the first HELIX, stamped where only a listener would find it.<br>Write it down.</p><p style="color:#7be0a2;font-weight:700">Show this screen to the Keeper.</p><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div><div class="wk"><button id="winNext">▶ Next team</button><button id="winKeeper">⚙ Keeper panel</button></div></div>
 <div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock on Mirza’s workbench</div><p>I never trusted screens. Screens can be copied.</p><p>So this lock does not show. It <b>speaks</b>, in short and long beeps, the way I learnt on my father’s radio.</p><p>It will name four colours, one at a time. A rising whoop comes before each one. Only someone who truly listens will hear them in order.</p><p>Get it right, and this lock will vouch for you. Get it wrong too often, and SHIELD grows suspicious.</p><p class="sig">— R.M.</p><p class="do">Press BLACK: hear a word &nbsp;·&nbsp; Hold BLACK: hear it again &nbsp;·&nbsp; Press the colours in order</p><button class="go" id="beginDemo" style="background:#2b1f23;border:1px solid var(--line)">🎓 Show me a demo first</button><button class="go" id="begin">I’m listening</button></div></div>
 
 <div class="demo-ov" id="demoOv"><div class="in">
@@ -1326,8 +1328,12 @@ $('oClear').checked=UI.clearBtn; $('oClear').onchange=e=>{ UI.clearBtn=e.target.
 $('clearMine').style.display=UI.clearBtn?'':'none';
 $('savePin').onclick=()=>{ const p=$('newPin').value.trim(); if(p.length<4){ alert('Use at least 4 characters'); return; } UI.pin=p; saveUI(); $('newPin').value=''; alert('Keeper PIN changed on this laptop'); };
 // keeper round controls
-$('gear').onclick=()=>{ if($('keeper').classList.contains('show')){$('keeper').classList.remove('show');return;} $('pin').value='';$('dlg').classList.add('show');$('pin').focus(); };
-$('pinOk').onclick=()=>{ if($('pin').value===UI.pin){$('keeper').classList.add('show');$('clue').value=uns(clue);} $('dlg').classList.remove('show'); };
+let pinThen=null;   // what to do after the Keeper PIN: open the panel, or start the next team
+const askPin=then=>{ pinThen=then; $('pin').value='';$('dlg').classList.add('show');$('pin').focus(); };
+$('gear').onclick=()=>{ if($('keeper').classList.contains('show')){$('keeper').classList.remove('show');return;} askPin('panel'); };
+$('winNext').onclick=()=>askPin('next');
+$('winKeeper').onclick=()=>askPin('panel');
+$('pinOk').onclick=()=>{ if($('pin').value===UI.pin){ if(pinThen==='next'){ $('win').classList.remove('show'); if(dev)dev.send('NEW'); showStory(); } else { $('win').classList.remove('show'); $('keeper').classList.add('show');$('clue').value=uns(clue); $('keeper').scrollIntoView(); } } $('dlg').classList.remove('show'); };
 $('pin').onkeydown=e=>{ if(e.key==='Enter')$('pinOk').click(); };
 $('dlg').onclick=e=>{ if(e.target===$('dlg'))$('dlg').classList.remove('show'); };
 $('newTeam').onclick=()=>{ if(playing){ alert('Wait for the word to finish'); return; } dev&&dev.send('NEW'); showStory(); };

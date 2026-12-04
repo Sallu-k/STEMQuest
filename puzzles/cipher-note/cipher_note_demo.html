@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Counting Code · Demo · STEMQUEST</title><style>@page{size:A4;margin:12mm}
+body{font:14px/1.45 system-ui,Segoe UI,sans-serif;color:#1c1416;margin:0;background:#eee}
+.page{background:#fff;width:186mm;margin:10px auto;padding:8mm;box-sizing:border-box;page-break-after:always;position:relative}
+.page:last-of-type{page-break-after:auto}
+@media print{body{background:#fff}.page{margin:0;width:auto;padding:0}}
+h1{font:800 26px system-ui;letter-spacing:.06em;margin:0;text-transform:uppercase}
+h2{font:800 14px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#b3122e;margin:14px 0 6px}
+.sub{color:#7a6a6e;letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin:2px 0 12px}
+.note{font:italic 16px/1.5 Georgia,serif;border-left:4px solid #b3122e;background:#faf5f3;padding:8px 14px;margin:8px 0}
+.code{font:800 30px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-align:center;border:2px solid #1c1416;border-radius:10px;padding:10px;margin:8px 0}
+.pat{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0}
+.pat b{font:800 30px ui-monospace,Consolas,monospace;width:46px;height:46px;border:3px solid #b3122e;color:#b3122e;border-radius:50%;display:grid;place-items:center}
+.pat span{font:700 22px system-ui;color:#999}
+ol.steps{margin:4px 0;padding-left:22px;font-size:15px}ol.steps li{margin:5px 0}
+.strip{display:grid;grid-template-columns:repeat(31,1fr);border:2px solid #1c1416;border-radius:6px;overflow:hidden;margin:6px 0}
+.strip span{text-align:center;font:800 14px ui-monospace,Consolas,monospace;padding:4px 0;border-right:1px solid #ccc}
+.strip span:last-child{border-right:0}.strip span.w{background:#eee;color:#888}
+.strip small{display:block;font:600 9px system-ui;color:#888}
+.grid{display:flex;flex-wrap:wrap;gap:4mm 6mm;margin:8px 0}
+.word{display:flex;gap:2px}
+.col{display:grid;grid-template-rows:auto auto auto;gap:2px;text-align:center}
+.col i{font-style:normal;width:9mm;height:9mm;display:grid;place-items:center;border:1.5px solid #1c1416;border-radius:4px;font:800 17px ui-monospace,Consolas,monospace}
+.col i.k{border-color:#b3122e;color:#b3122e;height:7mm;font-size:14px}
+.col i.a{height:10mm;background:#fffdf2}
+.lbl{display:grid;grid-template-rows:9mm 7mm 10mm;gap:2px;font:700 10px system-ui;color:#777;text-transform:uppercase;align-items:center;margin-right:2mm}
+.ans{border-bottom:2px solid #1c1416;height:12mm;margin-top:4px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:middle}
+th{background:#f1ece9;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.mono{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.tip{border:2px dashed #b3122e;border-radius:10px;padding:8px 12px;margin:8px 0}
+.secret{position:absolute;top:8mm;right:8mm;background:#b3122e;color:#fff;font-weight:800;padding:4px 10px;border-radius:6px;font-size:12px;letter-spacing:.1em}
+@media print{.secret{top:0;right:0}}
+.foot{margin-top:14px;text-align:center;color:#999;font-size:10px;letter-spacing:.2em}</style></head><body><section class="page">
+<h1>How to solve a counting code</h1><div class="sub">STEMQUEST · demo · a practice example, not the real note</div>
+<div class="note">A counting code moves every letter forward a few places in the alphabet, following a repeating pattern of numbers. To read it, you move each letter <b>back</b> by the same numbers.</div>
+<h2>Practice note</h2>
+<div class="code">ZF EUF VHBHB</div>
+<h2>Its pattern</h2>
+<div class="pat"><b>3</b><b>1</b><b>4</b><span>→ then again →</span><b>3</b><b>1</b><b>4</b><span>→ …</span></div>
+<h2>Step 1 · write the pattern under the letters</h2>
+<p>Go along the letters and write 3, 1, 4, 3, 1, 4 … under them. Spaces get no number, and the pattern does <b>not</b> restart at a new word: look how “ARE” starts with 4, not 3.</p>
+<div style="display:flex;align-items:flex-start"><div class="lbl"><span>Code</span><span style="color:#b3122e">Count</span><span>Letter</span></div><div class="grid" style="margin:0"><div class="word"><div class="col"><i>Z</i><i class="k">3</i><i class="a"></i></div><div class="col"><i>F</i><i class="k">1</i><i class="a"></i></div></div><div class="word"><div class="col"><i>E</i><i class="k">4</i><i class="a"></i></div><div class="col"><i>U</i><i class="k">3</i><i class="a"></i></div><div class="col"><i>F</i><i class="k">1</i><i class="a"></i></div></div><div class="word"><div class="col"><i>V</i><i class="k">4</i><i class="a"></i></div><div class="col"><i>H</i><i class="k">3</i><i class="a"></i></div><div class="col"><i>B</i><i class="k">1</i><i class="a"></i></div><div class="col"><i>H</i><i class="k">4</i><i class="a"></i></div><div class="col"><i>B</i><i class="k">3</i><i class="a"></i></div></div></div></div>
+<h2>Step 2 · count back for each letter</h2>
+<p>Use the alphabet strip. Put your finger on the code letter and step back as many letters as the number says.</p>
+<div class="strip"><span class="w">V</span><span class="w">W</span><span class="w">X</span><span class="w">Y</span><span class="w">Z</span><span>A<small>1</small></span><span>B<small>2</small></span><span>C<small>3</small></span><span>D<small>4</small></span><span>E<small>5</small></span><span>F<small>6</small></span><span>G<small>7</small></span><span>H<small>8</small></span><span>I<small>9</small></span><span>J<small>10</small></span><span>K<small>11</small></span><span>L<small>12</small></span><span>M<small>13</small></span><span>N<small>14</small></span><span>O<small>15</small></span><span>P<small>16</small></span><span>Q<small>17</small></span><span>R<small>18</small></span><span>S<small>19</small></span><span>T<small>20</small></span><span>U<small>21</small></span><span>V<small>22</small></span><span>W<small>23</small></span><span>X<small>24</small></span><span>Y<small>25</small></span><span>Z<small>26</small></span></div><div style="font-size:12px;color:#666">Grey letters: when you count back past <b>A</b>, carry on from <b>Z</b>, Y, X …</div>
+<table style="margin-top:8px"><tr><th>Code</th><th>Count</th><th>Steps back</th><th>Letter</th><th></th></tr><tr><td class="mono" style="font-size:18px">Z</td><td class="mono" style="color:#b3122e;font-size:18px">3</td><td>Z → Y → X → W</td><td class="mono" style="font-size:18px">W</td><td></td></tr><tr><td class="mono" style="font-size:18px">F</td><td class="mono" style="color:#b3122e;font-size:18px">1</td><td>F → E</td><td class="mono" style="font-size:18px">E</td><td></td></tr><tr><td class="mono" style="font-size:18px">E</td><td class="mono" style="color:#b3122e;font-size:18px">4</td><td>E → D → C → B → A</td><td class="mono" style="font-size:18px">A</td><td></td></tr><tr><td class="mono" style="font-size:18px">U</td><td class="mono" style="color:#b3122e;font-size:18px">3</td><td>U → T → S → R</td><td class="mono" style="font-size:18px">R</td><td></td></tr><tr><td class="mono" style="font-size:18px">F</td><td class="mono" style="color:#b3122e;font-size:18px">1</td><td>F → E</td><td class="mono" style="font-size:18px">E</td><td></td></tr><tr><td class="mono" style="font-size:18px">V</td><td class="mono" style="color:#b3122e;font-size:18px">4</td><td>V → U → T → S → R</td><td class="mono" style="font-size:18px">R</td><td></td></tr><tr><td class="mono" style="font-size:18px">H</td><td class="mono" style="color:#b3122e;font-size:18px">3</td><td>H → G → F → E</td><td class="mono" style="font-size:18px">E</td><td></td></tr><tr><td class="mono" style="font-size:18px">B</td><td class="mono" style="color:#b3122e;font-size:18px">1</td><td>B → A</td><td class="mono" style="font-size:18px">A</td><td></td></tr><tr><td class="mono" style="font-size:18px">H</td><td class="mono" style="color:#b3122e;font-size:18px">4</td><td>H → G → F → E → D</td><td class="mono" style="font-size:18px">D</td><td></td></tr><tr><td class="mono" style="font-size:18px">B</td><td class="mono" style="color:#b3122e;font-size:18px">3</td><td>B → A → Z → Y</td><td class="mono" style="font-size:18px">Y</td><td><b>Passed A, so carry on from Z</b></td></tr></table>
+<h2>Step 3 · read it</h2>
+<div style="display:flex;align-items:flex-start"><div class="lbl"><span>Code</span><span style="color:#b3122e">Count</span><span>Letter</span></div><div class="grid" style="margin:0"><div class="word"><div class="col"><i>Z</i><i class="k">3</i><i class="a">W</i></div><div class="col"><i>F</i><i class="k">1</i><i class="a">E</i></div></div><div class="word"><div class="col"><i>E</i><i class="k">4</i><i class="a">A</i></div><div class="col"><i>U</i><i class="k">3</i><i class="a">R</i></div><div class="col"><i>F</i><i class="k">1</i><i class="a">E</i></div></div><div class="word"><div class="col"><i>V</i><i class="k">4</i><i class="a">R</i></div><div class="col"><i>H</i><i class="k">3</i><i class="a">E</i></div><div class="col"><i>B</i><i class="k">1</i><i class="a">A</i></div><div class="col"><i>H</i><i class="k">4</i><i class="a">D</i></div><div class="col"><i>B</i><i class="k">3</i><i class="a">Y</i></div></div></div></div>
+<p style="font-size:18px;margin:6px 0">The practice note says: <b class="mono">WE ARE READY</b></p>
+<div class="tip"><b>Remember:</b> back, not forward · the pattern never resets at a new word · past A, carry on from Z · every word should be a real word, so if one isn't, recount it.</div>
+<div class="foot">STEMQUEST TEAM</div>
+</section></body></html>

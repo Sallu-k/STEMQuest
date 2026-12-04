@@ -14,7 +14,7 @@ header small{color:var(--dim);letter-spacing:.2em}
 .hr{display:flex;gap:12px;align-items:center}
 #clock{font:700 18px ui-monospace,Consolas,monospace;color:var(--dim)}
 .gear{background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:18px}
-main{width:min(1000px,95vw);margin:0 auto;padding:24px 0 40px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+main{width:min(1100px,96vw);margin:0 auto;padding:24px 0 40px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:1fr}}
 .pic{position:sticky;top:16px;display:grid;gap:12px;justify-items:center}
 .frame{background:#000;border:6px solid #2b1f23;border-radius:12px;padding:10px;box-shadow:0 0 0 1px var(--line);transition:box-shadow .5s}
@@ -27,7 +27,7 @@ canvas{display:block;width:100%;max-width:272px;image-rendering:pixelated}
 .story{color:var(--dim);font-size:15px;text-align:center;max-width:300px;margin:0}
 .qs{display:grid;gap:14px}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.q.done{border-color:var(--ok);opacity:.65}
+.q.done{border-color:var(--ok)}
 .q.done .row{display:none}
 .q b{color:var(--am);font-family:ui-monospace,Consolas,monospace}
 .ck{color:var(--ink);margin:8px 0 2px}
@@ -35,11 +35,25 @@ canvas{display:block;width:100%;max-width:272px;image-rendering:pixelated}
 .ck text{fill:currentColor;stroke:none;font:600 13px ui-monospace,Consolas,monospace}
 .ck text.u{fill:var(--am);font-weight:800}
 .row{display:flex;gap:8px;margin-top:10px}
+.gh{display:flex;gap:12px;align-items:flex-start}.gi{font-size:30px;line-height:1}
+.how{color:var(--dim);font-size:15px}.gbody{margin-top:10px}
+.pg{display:inline-block;font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.blanks{display:flex;gap:6px;margin:4px 0 2px}.blanks i{width:34px;height:40px;border-bottom:3px solid var(--line);display:grid;place-items:center;font:800 24px ui-monospace,Consolas,monospace;font-style:normal;color:var(--am)}
+.how p{margin:6px 0}.how ul,.how ol{margin:4px 0;padding-left:22px}.how li{margin:3px 0}.how b{color:var(--ink);font-family:inherit}
+.how .ask{color:var(--am);font-weight:700;font-size:16px}.how .rule{background:#0003;border-left:3px solid var(--am);padding:6px 10px;border-radius:4px}
+.two{display:flex;gap:12px;flex-wrap:wrap}.mini{border-collapse:collapse;font-size:14px}.mini td,.mini th{border:1px solid var(--line);padding:3px 8px;color:var(--ink)}.mini th{font-size:12px;color:var(--dim)}
+.circ{width:100%;max-width:380px;display:block;margin:4px 0}.circ path,.circ line{fill:none;stroke:#cfc3c5;stroke-width:2.5}.circ .pl{stroke-width:4}.circ rect{fill:var(--card);stroke:var(--am);stroke-width:2.5}.circ text{fill:var(--ink);font:700 12px system-ui;text-anchor:middle}.circ text.s{fill:var(--am)}
+.q.done .how{display:none}
+.q.done .blanks i{color:var(--ok);border-color:var(--ok)}
+.learn{background:#3fbf7514;border:1px solid #3fbf7555;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:8px}.learn b{color:var(--ok);font-family:inherit}
+.learned{max-width:640px;margin:8px auto 0;text-align:left;color:#cfe9da;font-size:15px}.learned ul{margin:4px 0 0;padding-left:20px}.learned li{margin:3px 0}
 .row input{flex:1;min-width:0;font:600 18px ui-monospace,Consolas,monospace;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0004;color:var(--ink)}
 .row button{font:700 16px system-ui;padding:9px 18px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
 .row button:disabled{opacity:.35;cursor:not-allowed}
 .fb{font-size:14px;margin-top:6px;min-height:1.2em;color:var(--dim)}
 .fb.ok{color:var(--ok);font-weight:700}.fb.no{color:#ff7a8a}
+.wk{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:9}
+.wk button{background:#0007;border:1px solid #2e9b5b;color:#a9cbb6;padding:8px 14px;border-radius:10px;cursor:pointer;font:600 15px system-ui}
 .win{position:fixed;inset:0;background:#06110bf2;display:none;place-items:center;text-align:center;z-index:9}
 .win.show{display:grid}
 .win h2{font-size:34px;letter-spacing:.2em;margin:0;color:#7be0a2}
@@ -76,23 +90,26 @@ canvas{display:block;width:100%;max-width:272px;image-rendering:pixelated}
 </head>
 <body>
 <header><div><h1>Picture Restore</h1><small>STEMQUEST · ROUND 3 · SHIELD LOCK · MIRZA’S STUDY</small></div>
-<div class="hr"><span id="clock"></span><button class="gear" id="gear" title="Keeper">⚙</button></div></header>
+<div class="hr"><span id="clock"></span><button class="gear" id="reset" title="Reset for a new team (Keeper PIN)">⟲ Reset</button><button class="gear" id="gear" title="Keeper">⚙</button></div></header>
 <main>
   <section class="pic">
     <div class="frame" id="frame"><canvas id="cv"></canvas></div>
     <div class="meter" id="meter"></div>
-    <p class="story">Mirza’s last photo, wiped the night he vanished. Each of his readings you solve repairs a fifth of it.</p>
+    <p class="story">Mirza’s last photo, wiped the night he vanished. Each answer repairs a fifth of it, and the last piece matters most. Use Mirza’s Formula Sheet on your table. Split up: each of you take one question.</p>
   </section>
   <section class="qs" id="qs"></section>
   <section class="keeper" id="keeper">
     <h3>Keeper</h3>
-    <div class="script">Say when the team enters: “This is Mirza’s study. His camera was wiped, but one photo survived. I only guard it. If you ask, I can read you his two notes, nothing more.”</div>
-    <div class="script">When it is restored: check the HELIX screen, hand over the notebook page, message the Archivist “[Colour] lock open”.</div>
+    <div class="script">Put one Formula Sheet, scrap paper, pens and a calculator (optional) on the table. Say: “This is Mirza’s study. His camera was wiped, but one photo survived. I only guard it. If you ask, I can read you his two notes, nothing more.”</div>
+    <div class="script"><b>Note 1 (read exactly):</b> “Split up. Each of you take one question. Nobody can solve all five alone in time.”</div>
+    <div class="script"><b>Note 2 (read exactly):</b> “Each question takes two steps. Find the first number, then use it in the second formula. Check your units: milliamps, minutes.”</div>
+    <div class="script">After 2 wrong answers a card shows a tip. Each wrong answer locks that card for 5 s (stops guessing). Stuck card: <b>Mark solved</b> below. ⟲ Reset (top bar, PIN) clears everything for the next team.</div>
+    <div class="script">When it is restored: check the screen shows R.M. underlined twice, hand over the notebook page, message the Archivist “[Colour] lock open”.</div>
     <div><button id="newTeam">▶ Start new team (clears the screen, shows Mirza’s message; the clock starts when they press Repair)</button></div>
     <table id="ktab"></table>
 <div class="live">
       <h3>Live board (optional)</h3>
-      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="PIN (if any)" style="width:130px"><select id="rRoom"><option value="IC">Innovation Centre</option><option value="LIB">Library</option><option value="DL">Digital Lab</option><option value="AL">Analog Lab</option></select><button id="rSave">Save</button></div>
+      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="PIN (if any)" style="width:130px"><select id="rRoom"><option value="IC">Innovation Centre</option><option value="LIB">Library</option><option value="DL">Digital Lab</option><option value="AL">EC Lab</option></select><button id="rSave">Save</button></div>
       <div class="lr">Team in the room now:
         <button data-rteam="Blue" style="background:#2f6fd6">Blue</button><button data-rteam="Yellow" style="background:#c99a0e">Yellow</button><button data-rteam="Red" style="background:#d23a3a">Red</button><button data-rteam="Green" style="background:#2e9b5b">Green</button>
         <span id="rStat"></span></div>
@@ -100,64 +117,91 @@ canvas{display:block;width:100%;max-width:272px;image-rendering:pixelated}
 
   </section>
 </main>
-<div class="win" id="win"><div><h2>PICTURE RESTORED</h2><canvas id="cv2" style="width:150px;margin:16px auto 0;border:4px solid #2e9b5b;border-radius:8px"></canvas><div class="code" style="margin:8px 0">HELIX</div><p style="font:italic 23px Georgia,serif;color:#e3f4ea;max-width:640px;margin:0 auto 10px">His prototype, on the last water sample he ever tested.<br>The red light is on. The water was contaminated, and HELIX caught it.<br>That is why someone wanted this photo gone.</p><p style="color:#7be0a2;font-weight:700">This lock now vouches for your team. Show this screen to the Keeper.</p><p id="wtime" style="font-size:16px"></p><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div></div>
-<div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock in Mirza’s study</div><p>The night I disappeared, someone wiped my camera.</p><p>One photo survived, torn into static. It shows what I found.</p><p>My notebook still has the five readings I took that night. Work them out again, and each one repairs a piece of the picture.</p><p>See what I saw.</p><p class="sig">— R.M.</p><p class="do">5 circuit readings &nbsp;·&nbsp; each correct answer repairs the photo &nbsp;·&nbsp; wrong answers lock that reading for 5 s</p><button class="go" id="begin">Repair the photo</button></div></div>
+<div class="win" id="win"><div><h2>PICTURE RESTORED</h2><canvas id="cv2" style="width:200px;margin:16px auto 0;border:4px solid #2e9b5b;border-radius:8px"></canvas><div class="code" style="margin:8px 0 22px"><span style="border-bottom:10px double currentColor;padding:0 .1em .05em">R.M.</span></div><p style="font:italic 23px Georgia,serif;color:#e3f4ea;max-width:660px;margin:0 auto 10px">This is how I sign every real page of my notebook: <b>R.M.</b>, underlined <b>twice</b>.<br>Someone will slip false pages among mine. A page with one line under it is not mine.<br>Trust nothing else.</p><p style="color:#7be0a2;font-weight:700">This lock now vouches for your team. Show this screen to the Keeper.</p><p id="wtime" style="font-size:16px"></p><div id="learned" class="learned"></div><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div><div class="wk"><button id="winNext">▶ Next team</button><button id="winKeeper">⚙ Keeper panel</button></div></div>
+<div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock in Mirza’s study</div><p>The night I disappeared, someone wiped my camera.</p><p>One photo survived, torn into static. Someone will slip false pages into my notebook, and this photo shows how to tell mine from theirs.</p><p>I hid its pieces behind five problems from my lab. My formula sheet is on the table: every formula you need is on it.</p><p>Restore it before you trust any page.</p><p class="sig">— R.M.</p><p class="do">5 questions &nbsp;·&nbsp; any order &nbsp;·&nbsp; split up the team &nbsp;·&nbsp; whole-number answers, no units &nbsp;·&nbsp; paper and pens allowed</p><button class="go" id="begin">Repair the photo</button></div></div>
 
 <div class="dlg" id="dlg"><div><b>Keeper code</b><input id="pin" type="password" inputmode="numeric" maxlength="4"><button id="pinOk">Unlock</button></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 
-/* ================= QUESTIONS (same for every team) ================= */
-const zH=(x,y)=>`<path d="M${x} ${y}l5 0 4 -8 8 16 8 -16 8 16 8 -16 4 8 5 0"/>`;
-const zV=(x,y)=>`<g transform="translate(${x} ${y}) rotate(90)"><path d="M0 0l5 0 4 -8 8 16 8 -16 8 16 8 -16 4 8 5 0"/></g>`;
-const T=(x,y,t,a,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}"${c?` class="${c}"`:""}>${t}</text>`;
-const bat=(cx,y)=>`<path d="M${cx-4} ${y-14}V${y+14}M${cx+4} ${y-8}V${y+8}"/>`;
-const single=(V,R)=>`<svg viewBox="0 0 300 130"><path d="M30 100V35H125M175 35H270V100H154M146 100H30"/>${zH(125,35)}${bat(150,100)}${T(150,20,"R = "+R+" Ω")}${T(150,127,"V = "+V+" V")}${T(40,72,"I = ?","start","u")}</svg>`;
-function series(V,Rs){const n=Rs.length,gap=(260-50*n)/(n+1);let p="M30 100V35",z="",l="";
-  Rs.forEach((r,i)=>{const x=20+gap*(i+1)+50*i;p+=`H${x}`;z+=zH(x,35);p+=`M${x+50} 35`;l+=T(x+25,20,r+" Ω");});
-  p+="H270V100H154M146 100H30";
-  return `<svg viewBox="0 0 300 130"><path d="${p}"/>${z}${bat(150,100)}${l}${T(150,127,"V = "+V+" V")}${T(40,72,"I = ?","start","u")}</svg>`;}
-function parallel(V,Rs){const xs=[150,260],end=xs[Rs.length-1];let br="",lb="";
-  Rs.forEach((r,i)=>{const x=xs[i];br+=`<path d="M${x} 22V32M${x} 82V108"/>${zV(x,32)}`;lb+=T(x+8,62,"R"+(i+1)+" = "+r+" Ω","start");});
-  return `<svg viewBox="0 0 350 130"><path d="M40 22V60M40 68V108M40 22H${end}M40 108H${end}M30 60H50M35 68H45"/>${br}${lb}${T(52,66,"V = "+V+" V","start")}${T(20,127,"I = ?","start","u")}</svg>`;}
-const Q=[
-  {t:"Reading 1 · the sensor’s heater coil. Find the current I. (A)",svg:single(12,4)},
-  {t:"Reading 2 · the probe chain, three resistors in series. Find the current I. (A)",svg:series(24,[10,20,30])},
-  {t:"Reading 3 · two probes in parallel. Find the total current from the battery. (A)",svg:parallel(12,[6,3])},
-  {t:"Reading 4 · the sample warmer runs on 10 V and draws 4 A. Find its power. (W)"},
-  {t:"Reading 5 · the 100 µF filter capacitor on the 50 Hz mains. Find its reactance. (Ω)"}
+/* ================= FIVE PHYSICS QUESTIONS (formulas on the printed Formula Sheet) ================= */
+// win(i) on a right answer, miss(i,text) on a wrong one. A tip shows after 2 misses; each miss locks that card for 5 s (stops guessing).
+// Every answer is a whole number, typed without units.
+const GAMES=[
+  {name:'The warning light',icon:'💡',page:'Q1 · Electricity',a:['350'],answer:'350 Ω (resistor gets 9 − 2 = 7 V; 20 mA = 0.02 A; R = 7 ÷ 0.02)',
+   how:`<p>HELIX’s red warning LED runs from a <b>9 V</b> battery. The LED itself uses <b>2 V</b> and must get a current of <b>20 mA</b>. A resistor in series with the LED takes the rest of the voltage.</p>
+   <p class="ask">What resistance does Mirza need? (answer in Ω)</p>`,
+   note:'The resistor gets the voltage the LED does not use: 9 − 2. Change 20 mA into amps (÷ 1000). Then R = V ÷ I.',
+   fact:'R = 7 V ÷ 0.02 A = 350 Ω. Without it, the LED would take the full 9 V and burn out.'},
+  {name:'The water cart',icon:'🛒',page:'Q2 · Motion',a:['80'],answer:'80 N (a = 6 ÷ 3 = 2 m/s²; F = 40 × 2)',
+   how:`<p>Mirza pushes his <b>40 kg</b> water cart. It starts at rest and reaches <b>6 m/s</b> in <b>3 seconds</b>. Ignore friction.</p>
+   <p class="ask">What force does he push with? (answer in N)</p>`,
+   note:'First the acceleration: change in speed ÷ time. Then F = m × a.',
+   fact:'a = 6 ÷ 3 = 2 m/s², so F = 40 × 2 = 80 N.'},
+  {name:'The test pump',icon:'🔋',page:'Q3 · Energy',a:['3600'],answer:'3600 J (P = 12 × 0.5 = 6 W; 10 min = 600 s; E = 6 × 600)',
+   how:`<p>HELIX’s little pump runs on <b>12 V</b> and draws <b>0.5 A</b>. Mirza runs it for <b>10 minutes</b> to test one water sample.</p>
+   <p class="ask">How much energy does the pump use? (answer in J)</p>`,
+   note:'Power first: P = V × I. Change minutes into seconds. Then E = P × t.',
+   fact:'P = 12 × 0.5 = 6 W. 10 minutes = 600 s, so E = 6 × 600 = 3600 J.'},
+  {name:'The water tank',icon:'🛢️',page:'Q4 · Pressure',a:['6000'],answer:'6000 Pa (weight = 300 × 10 = 3000 N; p = 3000 ÷ 0.5)',
+   how:`<p>Mirza’s full water tank has a mass of <b>300 kg</b>. It stands on a flat base of area <b>0.5 m²</b>. Use <b>g = 10 m/s²</b>.</p>
+   <p class="ask">What pressure does the tank put on the floor? (answer in Pa)</p>`,
+   note:'The force on the floor is the tank’s weight: W = m × g. Then pressure = force ÷ area.',
+   fact:'W = 300 × 10 = 3000 N, so p = 3000 ÷ 0.5 = 6000 Pa.'},
+  {name:'The sensor circuit',icon:'⚡',page:'Q5 · Circuits (hard)',a:['36'],answer:'36 W (6 ∥ 6 = 3 Ω; total 9 + 3 = 12 Ω; I = 24 ÷ 12 = 2 A; P = 2² × 9)',
+   how:`<p>Inside HELIX: a <b>24 V</b> battery, a <b>9 Ω</b> resistor, and two <b>6 Ω</b> resistors side by side (in parallel).</p>
+   <svg viewBox="0 0 300 165" class="circ">
+     <path d="M30 30 H110 M170 30 H270 V120 H220 M220 100 V140 M220 100 H190 M150 100 H120 M220 140 H190 M150 140 H120 M120 100 V140 M120 120 H30 V82 M30 68 V30"/>
+     <line x1="16" y1="68" x2="44" y2="68" class="pl"/><line x1="22" y1="82" x2="38" y2="82" class="pl"/>
+     <rect x="110" y="21" width="60" height="18" rx="3"/><rect x="150" y="92" width="40" height="16" rx="3"/><rect x="150" y="132" width="40" height="16" rx="3"/>
+     <text x="140" y="34">9 Ω</text><text x="170" y="104">6 Ω</text><text x="170" y="144">6 Ω</text><text x="62" y="79" class="s">24 V</text>
+   </svg>
+   <p class="ask">How much power does the 9 Ω resistor use? (answer in W)</p>`,
+   note:'Two equal resistors in parallel = half of one. Add the 9 Ω for the total. Current: I = V ÷ R. Then P = I² × R for the 9 Ω only.',
+   fact:'6 Ω ∥ 6 Ω = 3 Ω, total 12 Ω, I = 24 ÷ 12 = 2 A, and the 9 Ω uses P = 2² × 9 = 36 W.'}
 ];
-// answers kept lightly scrambled so they are not readable at a glance in the page source
-const A=JSON.parse(atob('WzMsMC40LDYsNDAsMzEuODMxXQ=='));
-const TOL=0.02, COOL=5000;
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fbSet=(i,t,cls)=>{const f=$('fb'+i);if(f){f.textContent=t;f.className='fb '+(cls||'');}};
+function miss(i,t){ if(!st.start)st.start=Date.now(); st.wrong[i]++; save(); flash('bad');
+  fbSet(i,t+(st.wrong[i]>=2?'  · Tip: '+GAMES[i].note:''),'no'); keeperTable(); }
+function win(i){ if(st.done[i])return; if(!st.start)st.start=Date.now();
+  st.done[i]=1; st.at[i]=Date.now(); if(solvedCount()===5){st.end=Date.now();const r=rpSolved();if(r)$('rptLine').textContent=r;}
+  save(); flash('good'); markCard(i); updateReveal(true); status(); }
+const blanks=(n,w='')=>`<div class="blanks">${Array.from({length:n},(_,k)=>`<i>${w[k]||''}</i>`).join('')}</div>`;
+function gAnswer(el,i){ const g=GAMES[i], n=g.a[0].length;
+  el.innerHTML=blanks(n)+`<div class="row"><input id="in${i}" placeholder="${n} ${/\d/.test(g.a[0])?'digits':'letters'}" autocomplete="off" spellcheck="false" maxlength="24"><button id="go${i}">Check</button></div>`;
+  const inp=$('in'+i), bl=el.querySelectorAll('.blanks i'), btn=$('go'+i);
+  const num=/^\d+$/.test(g.a[0]), clean=x=>num?x.replace(/[^0-9]/g,''):norm(x);  // number answers ignore units like 'N' or 'W'
+  inp.oninput=()=>{ const v=clean(inp.value); bl.forEach((b,k)=>b.textContent=v[k]||''); };
+  const go=()=>{ const v=clean(inp.value); if(!v||btn.disabled)return;
+    if(g.a.includes(v)) return win(i);
+    miss(i, v.length!==n?`“${v}” has ${v.length} characters. This answer has ${n}.`:`“${v}” is not it. Check your working.`);
+    let s=5; btn.disabled=true; btn.textContent='Wait '+s;
+    const t=setInterval(()=>{ if(--s<=0){clearInterval(t);btn.disabled=false;btn.textContent='Check';} else btn.textContent='Wait '+s; },1000); };
+  btn.onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();}; }
+const BUILD=GAMES.map(()=>gAnswer);
 
-/* ================= PIXEL ART (34 × 46) ================= */
+/* ================= PIXEL ART (34 × 46): Mirza's signature, R.M. underlined twice ================= */
 const W=34,H=46,S=8;
-const P={k:'#0b1d26',b:'#14303c',d:'#3a2a1f',e:'#4a3627',c:'#2a6fdb',C:'#1d4fa3',g:'#cdeef7',w:'#4fb3d9',W:'#3a93ba',h:'#a9e3f2',
-  l:'#f4f1e8',t:'#a31a2e',p:'#1f8a4c',q:'#156335',x:'#111111',r:'#ff3b3b',o:'#7a5a2a',y:'#e0b21c',s:'#6b4b2a'};
-const G=Array.from({length:H},(_,y)=>Array.from({length:W},()=>y<38?(y%9===4?'b':'k'):(y===38?'e':'d')));
+const P={d:'#3a2a1f',e:'#2a1d15',l:'#f4f1e8',L:'#e4dfd2',u:'#c4d4e8',m:'#e3a0a0',z:'#9aa2b0',n:'#1b2f7a'};
+const G=Array.from({length:H},()=>Array.from({length:W},()=>'d'));
 const set=(x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<H)G[y][x]=c;};
 const rect=(x0,y0,x1,y1,c)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,c);};
-// cap and neck
-rect(12,2,19,5,'c'); rect(12,5,19,5,'C'); rect(13,6,18,9,'g');
-// shoulders
-rect(11,10,20,10,'g'); rect(9,11,22,11,'g'); rect(8,12,23,12,'g'); rect(7,13,24,13,'g');
-// body: glass above water, water below
-rect(6,14,25,16,'g'); rect(6,17,25,37,'w'); rect(6,17,25,17,'h');
-rect(7,36,24,37,'W'); for(let y=14;y<=36;y++)set(7,y,y<17?'#e6f8fc':'h');
-// label
-rect(5,21,26,29,'l'); rect(5,21,26,21,'t'); rect(5,29,26,29,'t');
-// contamination specks
-[[10,32],[15,34],[21,31],[18,35],[12,18],[23,19]].forEach(([x,y])=>set(x,y,'o'));
-// HELIX sensor clipped on the right
-rect(26,12,31,20,'p'); rect(26,12,31,12,'q'); rect(27,14,29,16,'x'); set(30,14,'r'); set(30,15,'r');
-rect(28,18,30,18,'y'); rect(25,15,25,17,'s');
-for(let y=21;y<=37;y++)set(29,y,'x');
-// letters H E L I X (3×5 font) on the label, rows 23–27
-const FONT={H:['101','101','111','101','101'],E:['111','100','110','100','111'],L:['100','100','100','100','111'],I:['111','010','010','010','111'],X:['101','101','010','101','101']};
-const LETTER=[[],[],[],[],[]];
-'HELIX'.split('').forEach((ch,i)=>{const x0=7+i*4;FONT[ch].forEach((row,dy)=>[...row].forEach((v,dx)=>{const x=x0+dx,y=23+dy;LETTER[i].push(y*W+x);if(v==='1')G[y][x]='t';}));});
+// notebook page on the desk, with a shadow
+rect(4,4,31,43,'e'); rect(3,3,30,42,'l'); rect(3,3,30,3,'L');
+for(let y=7;y<=41;y+=4)rect(3,y,30,y,'u');           // ruled lines
+rect(7,3,7,42,'m');                                     // margin line
+// faded writing above the signature
+[[9,6,26],[9,10,29],[9,14,22],[9,18,27]].forEach(([x0,y,x1])=>{for(let x=x0;x<=x1;x++)if((x*7+y)%5)set(x,y,'z');});
+// signature: R . M . at double size, then two underlines
+const FONT={R:['110','101','110','101','101'],M:['101','111','111','101','101'],'.':['000','000','000','000','100']};
+const KEYPIX=[[],[],[],[],[]];
+const big=(ch,x0,y0,k)=>FONT[ch].forEach((row,dy)=>[...row].forEach((v,dx)=>{if(v!=='1')return;
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x=x0+dx*2+a,y=y0+dy*2+b;set(x,y,'n');KEYPIX[k].push(y*W+x);}}));
+big('R',8,22,0); big('.',16,22,1); big('M',19,22,2); big('.',27,22,3);
+for(const y of [34,36])for(let x=8;x<=29;x++){set(x,y,'n');KEYPIX[4].push(y*W+x);}
+const LETTER=KEYPIX;   // each answer brings back one piece: R, dot, M, dot, then both underlines
 // reveal order: every non-letter pixel in a fixed shuffled order, split into 5 chunks
 const inLetter=new Set(LETTER.flat());
 let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
@@ -172,7 +216,7 @@ function paint(){
   blink++;
   for(let i=0;i<W*H;i++){
     const x=i%W,y=(i/W)|0;let c;
-    if(shown[i]){c=P[G[y][x]]||G[y][x]; if(G[y][x]==='r'&&(blink>>2)%2)c='#5a1010';}
+    if(shown[i])c=P[G[y][x]]||G[y][x];
     else c=NOISE[(Math.random()*NOISE.length)|0];
     cx.fillStyle=c;cx.fillRect(x*S,y*S,S,S);
   }
@@ -184,7 +228,6 @@ const KEY='sq_picture_restore';
 const fresh=()=>({start:null,done:[0,0,0,0,0],wrong:[0,0,0,0,0],at:[0,0,0,0,0],end:null});
 let st=JSON.parse(localStorage.getItem(KEY)||'null')||fresh();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
-const cool=[0,0,0,0,0];
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 
 function solvedCount(){return st.done.reduce((a,b)=>a+b,0);}
@@ -195,44 +238,38 @@ function updateReveal(animate){
   const add=[];for(let i=0;i<W*H;i++)if(target[i]&&!shown[i])add.push(i);
   let j=0;const step=()=>{for(let m=0;m<18&&j<add.length;m++,j++)shown[add[j]]=1;if(j<add.length)requestAnimationFrame(step);};step();
 }
-function render(){
-  const n=solvedCount();
-  $('meter').innerHTML='HELIX'.split('').map((c,i)=>`<span class="${i<n?'on':''}">${c}</span>`).join('');
-  $('qs').innerHTML=Q.map((q,i)=>`<div class="q ${st.done[i]?'done':''}"><div><b>${i+1}.</b> ${q.t}</div>${q.svg?`<div class="ck">${q.svg}</div>`:''}
-    <div class="row"><input id="in${i}" inputmode="decimal" placeholder="Answer" autocomplete="off"><button id="bt${i}">Check</button></div>
-    <div class="fb ${st.done[i]?'ok':''}" id="fb${i}">${st.done[i]?'Repaired ✓ · a piece of the photo is back':''}</div></div>`).join('');
-  Q.forEach((_,i)=>{ if(st.done[i])return; $('bt'+i).onclick=()=>check(i); $('in'+i).onkeydown=e=>{if(e.key==='Enter')check(i);}; });
+function status(){ const n=solvedCount();
+  $('meter').innerHTML=['R','.','M','.','=='].map((c,i)=>`<span class="${i<n?'on':''}">${c}</span>`).join('');
   $('win').classList.toggle('show',n===5);
   if(n===5){const c2=$('cv2');c2.width=W*S;c2.height=H*S;const g=c2.getContext('2d');for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;g.fillStyle=P[G[y][x]]||G[y][x];g.fillRect(x*S,y*S,S,S);}}
   if(n===5&&st.start)$('wtime').textContent='Time '+mmss(st.end-st.start);
-  keeperTable();
-}
+  if(n===5)$('learned').innerHTML='<b>What the evidence shows</b><ul>'+GAMES.map(g=>`<li>${g.icon} ${g.fact}</li>`).join('')+'</ul>';
+  keeperTable(); }
+function markCard(i){ const q=$('g'+i); q.classList.add('done'); $('gb'+i).innerHTML=blanks(GAMES[i].a[0].length,GAMES[i].a[0])+`<div class="learn">🔎 <b>Finding:</b> ${GAMES[i].fact}</div>`; fbSet(i,'Repaired ✓ · a piece of the photo is back','ok'); }
+// build all five cards once (rebuilding would wipe a game in progress)
+function render(){
+  $('qs').innerHTML=GAMES.map((g,i)=>`<div class="q" id="g${i}"><div class="gh"><span class="gi">${g.icon}</span><div><b><span class="pg">${g.page}</span>${g.name}</b><div class="how">${g.how}</div></div></div><div class="gbody" id="gb${i}"></div><div class="fb" id="fb${i}"></div></div>`).join('');
+  GAMES.forEach((_,i)=>{ if(st.done[i]) markCard(i); else BUILD[i]($('gb'+i),i); });
+  status(); }
 function flash(c){const f=$('frame');f.classList.remove('good','bad');void f.offsetWidth;f.classList.add(c);setTimeout(()=>f.classList.remove(c),900);}
-function check(i){
-  if(Date.now()<cool[i])return;
-  const raw=$('in'+i).value.replace(',', '.').trim(), v=parseFloat(raw);
-  if(isNaN(v)){$('fb'+i).textContent='Enter a number.';return;}
-  if(!st.start)st.start=Date.now();
-  if(Math.abs(v-A[i])<=Math.abs(A[i])*TOL){
-    st.done[i]=1;st.at[i]=Date.now();if(solvedCount()===5){st.end=Date.now();const r=rpSolved();if(r)$('rptLine').textContent=r;}
-    save();flash('good');render();updateReveal(true);
-  }else{
-    st.wrong[i]++;save();flash('bad');
-    cool[i]=Date.now()+COOL;const b=$('bt'+i),fb=$('fb'+i);b.disabled=true;fb.className='fb no';
-    const tick=()=>{const r=Math.ceil((cool[i]-Date.now())/1000);if(r>0){fb.textContent='That is not Mirza’s reading · retry in '+r+' s';setTimeout(tick,200);}else{b.disabled=false;fb.textContent='Not his reading · check your method sheet';}};tick();
-  }
-}
 setInterval(()=>{$('clock').textContent=st.start?mmss((st.end||Date.now())-st.start):'';},500);
 
 /* ================= KEEPER ================= */
 function keeperTable(){
-  $('ktab').innerHTML='<tr><th>#</th><th>Answer</th><th>Wrong tries</th><th>Solved at</th></tr>'+
-    Q.map((_,i)=>`<tr><td>${i+1}</td><td>${A[i]}</td><td>${st.wrong[i]}</td><td>${st.done[i]&&st.start?mmss(st.at[i]-st.start):'—'}</td></tr>`).join('')+
-    `<tr><th colspan="2">Total</th><th>${st.wrong.reduce((a,b)=>a+b,0)}</th><th>${st.end?mmss(st.end-st.start):'—'}</th></tr>`;
+  $('ktab').innerHTML='<tr><th>#</th><th>Question</th><th>Answer</th><th>Misses</th><th>Solved at</th><th></th></tr>'+
+    GAMES.map((g,i)=>`<tr><td>${i+1}</td><td>${g.page} · ${g.name}</td><td>${g.answer}</td><td>${st.wrong[i]}</td><td>${st.done[i]&&st.start?mmss(st.at[i]-st.start):'—'}</td><td>${st.done[i]?'✓':`<button data-solve="${i}">Mark solved</button>`}</td></tr>`).join('')+
+    `<tr><th colspan="3">Total</th><th>${st.wrong.reduce((a,b)=>a+b,0)}</th><th>${st.end?mmss(st.end-st.start):'—'}</th><th></th></tr>`;
+  $('ktab').querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{ if(confirm('Mark '+GAMES[+b.dataset.solve].page+' as solved for this team?')) win(+b.dataset.solve); });
 }
-$('newTeam').onclick=()=>{ if(!confirm('Clear this team and start a new one?'))return; st=fresh();save();shown=new Uint8Array(W*H);render();showStory(); };
-$('gear').onclick=()=>{ if($('keeper').classList.contains('show')){$('keeper').classList.remove('show');return;} $('pin').value='';$('dlg').classList.add('show');$('pin').focus(); };
-$('pinOk').onclick=()=>{ if($('pin').value==='1111'){$('keeper').classList.add('show');$('win').classList.remove('show');$('keeper').scrollIntoView();} $('dlg').classList.remove('show'); };
+function startNewTeam(){ st=fresh();save();shown=new Uint8Array(W*H);render();$('keeper').classList.remove('show');showStory(); }
+$('newTeam').onclick=()=>{ if(!confirm('Clear this team and start a new one?'))return; startNewTeam(); };
+let pinThen=null;   // what to do after the Keeper PIN: open the panel, or start the next team
+const askPin=then=>{ pinThen=then; $('pin').value='';$('dlg').classList.add('show');$('pin').focus(); };
+$('winNext').onclick=()=>askPin('next');
+$('reset').onclick=()=>{ if(confirm('Reset the photo and all 5 questions for a new team? (Keeper PIN next)')) askPin('next'); };
+$('winKeeper').onclick=()=>askPin('panel');
+$('gear').onclick=()=>{ if($('keeper').classList.contains('show')){$('keeper').classList.remove('show');return;} askPin('panel'); };
+$('pinOk').onclick=()=>{ if($('pin').value==='1111'){ if(pinThen==='next') startNewTeam(); else {$('keeper').classList.add('show');$('win').classList.remove('show');$('keeper').scrollIntoView();} } $('dlg').classList.remove('show'); };
 $('pin').onkeydown=e=>{if(e.key==='Enter')$('pinOk').click();};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').classList.remove('show');};
 $('win').ondblclick=()=>$('win').classList.remove('show');
