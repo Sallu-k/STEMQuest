@@ -37,7 +37,7 @@ main{width:min(880px,94vw);display:grid;gap:22px;padding:28px 0 40px}
 .pad button:active{transform:translateY(4px);box-shadow:0 2px 0 #0008}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
 summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-size:14px}
-.chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
 .chart div{background:#0003;border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;font:600 18px ui-monospace,Consolas,monospace}
 .chart b{color:#ffd86b}
 .keeper{display:none;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:16px 20px;gap:12px}
@@ -72,7 +72,21 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
 .live #rStat{color:var(--dim);font-size:14px}
 .howto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px}
 .howto h2{margin:0 0 10px;font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:#ffd86b}
-.howto ol{margin:0;padding-left:24px;display:grid;gap:8px;font-size:19px}
+.how{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:14px;font-size:20px;line-height:1.5}
+.how>li{display:grid;grid-template-columns:34px 50px 1fr;align-items:start;gap:10px;counter-increment:st}
+.how>li::before{content:counter(st);font:800 22px system-ui;color:#ffd86b;text-align:center;padding-top:4px}
+.how .ico{font-size:30px;text-align:center}
+.vb{display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid #0009;vertical-align:middle;box-shadow:0 3px 0 #0009;margin:0 2px}
+.how>li>.vb{width:42px;height:42px;justify-self:center}
+.vb.R{background:var(--R)}.vb.B{background:var(--B)}.vb.W{background:var(--W)}.vb.Y{background:var(--Y)}.vb.K{background:#0b0b0b;border-color:#666}
+.vb.hold{box-shadow:0 0 0 4px #ffd86b88,0 3px 0 #0009}
+.paper{margin-top:10px;background:#f6f0e4;color:#222;border-radius:8px;padding:10px 16px;width:max-content;max-width:100%;font:600 18px system-ui;box-shadow:0 4px 14px #0006;background-image:repeating-linear-gradient(#f6f0e4 0 37px,#c9d6ea 37px 38px)}
+.paper .ph{font-weight:800;border-bottom:2px solid #d33;margin-bottom:4px}
+.paper .pl{display:flex;justify-content:space-between;gap:30px;height:38px;align-items:center}
+.paper .pl>span{display:flex;gap:8px;align-items:center}
+.paper .dot{background:#222}.paper .dash{background:#222}
+.paper em{color:#2f6fd6;font-style:normal;font-weight:800}
+.paper .pr{padding-top:6px;font-weight:800}
 .howto .k{display:inline-block;padding:0 8px;border-radius:6px;background:#0005;border:1px solid var(--line);font-weight:700}
 .howto .snd{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .howto .snd button{background:#2b1f23;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font:600 16px system-ui}
@@ -106,28 +120,40 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
       <button class="big" id="connect">🔌 Connect</button>
       <button class="big alt" id="practice">Practice (no device)</button>
       <button class="big" id="play" disabled>▶ Next word</button>
-      <button class="big alt" id="again" disabled>↺ Same word</button>
+      <button class="big alt" id="again" disabled>↺ Hear again</button>
+      <button class="big alt" id="reset" title="New colour order, tries and hear-agains refilled. Stays connected.">⟲ Reset</button>
     </div>
     <div class="slots" id="slots"></div>
     <div class="tries" id="tries"></div>
+    <div id="repsOut" style="font:600 17px system-ui;color:var(--dim)"></div>
     <div class="pad" id="pad"></div>
     <div class="tape" id="tape" aria-live="polite"></div>
   </section>
 
   <section class="howto">
-    <h2>How to open the lock</h2>
-    <ol>
-      <li>Press <span class="k">▶ Next word</span> or the <b>black button</b>. A rising <b>“whoop”</b> means word 1 is starting.</li>
-      <li>Listen and write it down: <b>short high beep</b> = dot <span class="dot"></span> &nbsp; <b>long low beep</b> = dash <span class="dash"></span>. A <b>long pause</b> (about 2 seconds) means the next letter starts. The screen also shows which letter you are on.</li>
-      <li>Find each letter in the <b>Morse chart</b> below. Every word is a colour: <b>RED</b>, <b>BLUE</b>, <b>WHITE</b> or <b>YELLOW</b>.</li>
-      <li>Press <span class="k">▶</span> again for the next word. There are <b>6 words</b>. Missed one? Press <span class="k">↺ Same word</span> or <b>hold the black button</b>.</li>
-      <li>When you have all 6, press the <b>colour buttons</b> in that order. 3 wrong tries locks the box for 30 seconds.</li>
+    <h2>How to play</h2>
+    <ol class="how">
+      <li><span class="vb K"></span><div>Press the <b>BLACK</b> button. You hear a <b>whoop</b>, then the word.<br>Every word starts with a whoop.</div></li>
+      <li><span class="ico">👂</span><div>Listen and write:<br>
+        <b>short beep</b> → write <span class="dot"></span> &nbsp;&nbsp; <b>long beep</b> → write <span class="dash"></span>
+        <div class="snd"><button id="hearDot">🔊 Short beep</button><button id="hearDash">🔊 Long beep</button><button id="hearStart">🔊 Whoop</button></div></div></li>
+      <li><span class="ico">✎</span><div>When the beeps <b>stop for a moment</b>, go to a <b>new line</b>.<br><b>One line = one letter.</b> Write from <b>top to bottom</b>.
+        <div class="paper">
+          <div class="ph">Word 1</div>
+          <div class="pl"><span><span class="dot"></span><span class="dash"></span><span class="dot"></span></span><em>→ R</em></div>
+          <div class="pl"><span><span class="dot"></span></span><em>→ E</em></div>
+          <div class="pl"><span><span class="dash"></span><span class="dot"></span><span class="dot"></span></span><em>→ D</em></div>
+          <div class="pr">= RED → press <span class="vb R"></span></div>
+        </div></div></li>
+      <li><span class="ico">🔎</span><div>Use the <b>chart</b> below to find each letter. Every word is a colour:<br>
+        <span class="vb R"></span> RED &nbsp; <span class="vb B"></span> BLUE &nbsp; <span class="vb W"></span> WHITE &nbsp; <span class="vb Y"></span> YELLOW</div></li>
+      <li><span class="vb K"></span><div>Press <b>BLACK</b> again for the next word. There are <b>4 words</b>.<br>Start a <b>new column</b> for each word.</div></li>
+      <li><span class="vb K hold"></span><div>Missed a word? <b>HOLD</b> the black button for 1 second to hear it again.<br>You can do this <b>3 times</b> only.</div></li>
+      <li><span class="ico">✅</span><div>Press the colour buttons <span class="vb R"></span><span class="vb B"></span><span class="vb W"></span><span class="vb Y"></span> in the <b>same order</b> as your 4 words.<br>3 wrong tries = locked for 30 seconds.</div></li>
     </ol>
-    <div class="snd"><span style="color:var(--dim);align-self:center">Try the sounds:</span>
-      <button id="hearDot">🔊 Dot</button><button id="hearDash">🔊 Dash</button><button id="hearStart">🔊 Start “whoop”</button></div>
   </section>
 
-  <details open><summary>Morse chart</summary><div class="chart" id="chart"></div><div class="colours" id="colours"></div></details>
+  <details open><summary>Chart · <span class="dot"></span> short beep &nbsp; <span class="dash"></span> long beep</summary><div class="chart" id="chart"></div><div class="colours" id="colours"></div></details>
 
   <section class="keeper" id="keeper">
     <h3>Keeper</h3>
@@ -138,8 +164,8 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
       <label>Speed <input type="range" id="unit" min="80" max="300" step="10" value="180"> <span id="unitV">180</span> ms dot</label>
     </div>
     <div class="row">
-      <label>Dot pitch <input type="range" id="pDot" min="800" max="3500" step="50"> <span id="pDotV"></span> Hz</label>
-      <label>Dash pitch <input type="range" id="pDash" min="200" max="1200" step="25"> <span id="pDashV"></span> Hz</label>
+      <label>Short beep pitch <input type="range" id="pDot" min="800" max="3500" step="50"> <span id="pDotV"></span> Hz</label>
+      <label>Long beep pitch <input type="range" id="pDash" min="200" max="1200" step="25"> <span id="pDashV"></span> Hz</label>
       <span style="color:var(--dim);font-size:15px">Test with the 🔊 buttons above · keep them far apart</span>
     </div>
     <div class="row">
@@ -149,8 +175,8 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
     <div class="row"><label>Help for players
       <select id="help" style="background:#0004;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:8px;font:inherit">
         <option value="0">0 · Sound only (hardest)</option>
-        <option value="1">1 · Show dots and dashes on screen while it plays</option>
-        <option value="2">2 · Also show each colour word in Morse (easiest)</option>
+        <option value="1">1 · Show the short/long beeps on screen while it plays</option>
+        <option value="2">2 · Also show each colour word as beeps (easiest)</option>
       </select></label>
     </div>
     <div class="row"><label>Clue shown on success <input type="text" id="clue"></label><button id="saveClue">Save</button></div>
@@ -171,7 +197,7 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
 </main>
 
 <div class="win" id="win"><div><h2>LOCK OPEN</h2><p style="font:italic 24px Georgia,serif;color:#e3f4ea">This lock now vouches for your team.</p><div class="code" id="code"></div><p>The serial number of the first HELIX, stamped where only a listener would find it.<br>Write it down.</p><p style="color:#7be0a2;font-weight:700">Show this screen to the Keeper.</p><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div></div>
-<div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock on Mirza’s workbench</div><p>I never trusted screens. Screens can be copied.</p><p>So this lock does not show. It <b>speaks</b>, in dots and dashes, the way I learnt on my father’s radio.</p><p>It will name six colours, one at a time. A rising whoop marks the first. Only someone who truly listens will hear them in order.</p><p>Get it right, and this lock will vouch for you. Get it wrong too often, and SHIELD grows suspicious.</p><p class="sig">— R.M.</p><p class="do">▶ / black button: next word &nbsp;·&nbsp; hold black: same word again &nbsp;·&nbsp; ✎ decode with the chart &nbsp;·&nbsp; ● press the colours in order</p><button class="go" id="begin">I’m listening</button></div></div>
+<div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock on Mirza’s workbench</div><p>I never trusted screens. Screens can be copied.</p><p>So this lock does not show. It <b>speaks</b>, in short and long beeps, the way I learnt on my father’s radio.</p><p>It will name four colours, one at a time. A rising whoop comes before each one. Only someone who truly listens will hear them in order.</p><p>Get it right, and this lock will vouch for you. Get it wrong too often, and SHIELD grows suspicious.</p><p class="sig">— R.M.</p><p class="do">Press BLACK: hear a word &nbsp;·&nbsp; Hold BLACK: hear it again &nbsp;·&nbsp; Press the colours in order</p><button class="go" id="begin">I’m listening</button></div></div>
 
 <div class="dlg" id="dlg"><div><b>Keeper code</b><input id="pin" type="password" inputmode="numeric" maxlength="4"><button class="big alt" id="pinOk">Unlock</button></div></div>
 
@@ -179,7 +205,7 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
 const $=id=>document.getElementById(id);
 const COL={R:'var(--R)',B:'var(--B)',W:'var(--W)',Y:'var(--Y)'};
 const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
-$('chart').innerHTML=Object.entries(MORSE).map(([k,v])=>`<div><b>${k}</b><span>${v.replace(/\./g,'•').replace(/-/g,'—')}</span></div>`).join('');
+$('chart').innerHTML=Object.entries(MORSE).map(([k,v])=>`<div><b>${k}</b><span style="display:flex;gap:5px;align-items:center">${[...v].map(x=>x==='.'?'<span class="dot"></span>':'<span class="dash" style="width:26px"></span>').join('')}</span></div>`).join('');
 
 // clue is stored lightly scrambled so it is not readable at a glance in the page source
 const KEY='HELIX';
@@ -190,8 +216,8 @@ let clue=localStorage.getItem('sq_morse_clue')||DEFAULT_CLUE;
 
 let dev=null, playing=false, entered=0, left=3, lockT=null, heard=0, letterNo=0, letterGap=true;
 function wordPos(t){ $('wordpos').textContent=t; }
-function setPlay(on){ $('play').disabled=!on; $('again').disabled=!on||!heard; }
-const SEQ_LEN=6;
+function setPlay(on){ $('play').disabled=!on; $('again').disabled=!on||!heard||repLeft===0; }
+const SEQ_LEN=4;
 
 function drawSlots(fill=[]){ $('slots').innerHTML=Array.from({length:SEQ_LEN},(_,i)=>`<div class="slot ${fill[i]?'f':''}" style="${fill[i]?'background:'+COL[fill[i]]:''}"></div>`).join(''); }
 let pressed=[];
@@ -202,14 +228,19 @@ function log(t){ const l=$('log'); l.textContent+=t+'\n'; l.scrollTop=1e9; }
 const HELP_KEY='sq_morse_help_v2';
 let help=+(localStorage.getItem(HELP_KEY)??0);   // default: sound only
 function setHelp(v){ help=v; localStorage.setItem(HELP_KEY,v); $('help').value=v; $('tape').classList.toggle('show',v>=1); $('colours').classList.toggle('show',v>=2); }
-$('colours').innerHTML=[['R','RED'],['B','BLUE'],['W','WHITE'],['Y','YELLOW']].map(([k,w])=>`<div><i style="background:${COL[k]}"></i><span style="width:80px">${w}</span><span class="sy" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${[...w].map(ch=>[...MORSE[ch]].map(x=>x==='.'?'<span class="dot"></span>':'<span class="dash"></span>').join('')).join('<span class="gap" style="width:16px;height:2px;background:var(--line);margin:0 4px"></span>')}</span></div>`).join('');
+function drawColours(){ $('colours').innerHTML=[['R','RED'],['B','BLUE'],['W','WHITE'],['Y','YELLOW']].map(([k,w])=>`<div><i style="background:${COL[k]}"></i><span style="width:80px">${w}</span><span class="sy" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${[...w].map(ch=>[...MORSE[ch]].map(x=>x==='.'?'<span class="dot"></span>':'<span class="dash"></span>').join('')).join('<span class="gap" style="width:16px;height:2px;background:var(--line);margin:0 4px"></span>')}</span></div>`).join(''); }
 let tapeRow=null;
 function drawTape(){ $('tape').innerHTML=Array.from({length:SEQ_LEN},(_,i)=>`<div class="tw" id="tw${i+1}"><b>Word ${i+1}</b><span class="sy"></span></div>`).join(''); tapeRow=null; }
 function tapeStart(n){ document.querySelectorAll('.tape .tw').forEach(r=>r.classList.remove('now')); const r=$('tw'+n); if(!r)return; r.classList.add('now'); tapeRow=r.querySelector('.sy'); tapeRow.innerHTML=''; }
 function tapeSym(c){ if(!tapeRow)return; const e=document.createElement('span'); e.className=c==='.'?'dot':c==='-'?'dash':'gap'; tapeRow.appendChild(e); }
+const REPLAYS=3;                 // same for every team
+let repLeft=null;
+function sendGame(){ if(dev) dev.send('REPLAYS '+REPLAYS); }
+function showReps(left,max){ repLeft=left==='-'?null:+left;
+  $('repsOut').textContent=left==='-'?'':'Hear again: '+left+' of '+max+' left'; setPlay(!playing&&!!dev); }
 const PITCH_KEY='sq_morse_pitch';
 const P=Object.assign({dot:1800,dash:650,gap:2000,wait:3000},JSON.parse(localStorage.getItem(PITCH_KEY)||'{}'));
-function sendPitch(){ if(conn&&dev){ dev.send('PITCH '+P.dot+' '+P.dash); dev.send('GAP '+P.gap); dev.send('WAIT '+P.wait); } }
+function sendPitch(){ if(conn&&dev){ sendGame(); dev.send('PITCH '+P.dot+' '+P.dash); dev.send('GAP '+P.gap); dev.send('WAIT '+P.wait); } }
 function showPitch(){ $('pDot').value=P.dot; $('pDash').value=P.dash; $('pDotV').textContent=P.dot; $('pDashV').textContent=P.dash; $('pGap').value=P.gap; $('pGapV').textContent=(P.gap/1000).toFixed(1); $('pWait').value=P.wait; $('pWaitV').textContent=(P.wait/1000).toFixed(2); }
 let demoAc=null;
 async function demoTone(ms,hz,sweep){ demoAc=demoAc||new AudioContext(); const o=demoAc.createOscillator(),g=demoAc.createGain(),t=demoAc.currentTime;
@@ -217,25 +248,27 @@ async function demoTone(ms,hz,sweep){ demoAc=demoAc||new AudioContext(); const o
   o.connect(g).connect(demoAc.destination); o.start(t); o.stop(t+ms/1000); }
 const UNIT=()=>+$('unit').value||180;
 let ansT=null;
-function showAnswer(seq){ clearTimeout(ansT);
-  $('ansOut').innerHTML=[...seq].map(k=>`<i title="${{R:'Red',B:'Blue',W:'White',Y:'Yellow'}[k]}" style="width:22px;height:22px;border-radius:50%;display:inline-block;border:2px solid #0008;background:${COL[k]}"></i>`).join('')+'<small style="color:var(--dim)">&nbsp;'+[...seq].map(k=>({R:'Red',B:'Blue',W:'White',Y:'Yellow'}[k])).join(' · ')+'</small>';
+function showAnswer(all){ clearTimeout(ansT); const [seq,words]=all.split(' ');
+  $('ansOut').innerHTML=[...seq].map(k=>`<i title="${{R:'Red',B:'Blue',W:'White',Y:'Yellow'}[k]}" style="width:22px;height:22px;border-radius:50%;display:inline-block;border:2px solid #0008;background:${COL[k]}"></i>`).join('')+'<small style="color:var(--dim)">&nbsp;'+(words?words.split(',').join(' → '):[...seq].map(k=>({R:'Red',B:'Blue',W:'White',Y:'Yellow'}[k])).join(' → '))+'</small>';
   ansT=setTimeout(()=>$('ansOut').innerHTML='',20000); }
 function onLine(line){
-  if(line.startsWith('SYM ')){ tapeSym(line[4]); if(line[4]==='/'){ letterNo++; wordPos('Word '+heard+' of '+SEQ_LEN+' · letter '+letterNo+' done, next letter coming…'); } else if(letterGap){ letterGap=false; wordPos('Word '+heard+' of '+SEQ_LEN+' · letter '+(letterNo+1)); } if(line[4]==='/')letterGap=true; return; }
+  if(line.startsWith('SYM ')){ tapeSym(line[4]); if(line[4]==='/'){ letterNo++; wordPos('Word '+heard+' of '+SEQ_LEN+' · letter '+letterNo+' done → new line'); } else if(letterGap){ letterGap=false; wordPos('Word '+heard+' of '+SEQ_LEN+' · letter '+(letterNo+1)); } if(line[4]==='/')letterGap=true; return; }
   if(line.startsWith('ANSWER ')){ showAnswer(line.slice(7).trim()); log('← ANSWER (shown above)'); return; }
   log('← '+line);
   const [cmd,a,b]=line.trim().split(' ');
   const lamp=$('lamp');
-  if(cmd==='READY'){ clearTimeout(ansT); $('ansOut').innerHTML=''; pressed=[];entered=0;left=3;drawSlots();drawTries();lamp.className='lamp';lamp.textContent='🔒';$('win').classList.remove('show');heard=0;setPlay(true);drawTape();wordPos('Next: word 1 of '+SEQ_LEN);msg('The lock is waiting. Press ▶ for the first word.'); }
-  else if(cmd==='PLAYING'){ playing=true;heard=+a||heard;setPlay(false);$('again').disabled=true;lamp.textContent='';tapeStart(heard);letterNo=0;letterGap=true;wordPos('Word '+heard+' of '+SEQ_LEN);msg(heard===1?'Whoop! Word 1 is starting…':'Listening to word '+heard+'…'); }
-  else if(cmd==='DONE'){ playing=false;setPlay(true);lamp.textContent='🔒';lamp.classList.remove('on');const n=+a||heard;wordPos('Heard word '+n+' of '+SEQ_LEN);msg(n>=SEQ_LEN?'That was word 6, the last one. Now press the colours in order. (▶ starts again at word 1.)':'Write it down. Then ▶ for word '+(n+1)+', or ↺ to hear word '+n+' again.'); }
+  if(cmd==='READY'){ clearTimeout(ansT); $('ansOut').innerHTML=''; pressed=[];entered=0;left=3;drawSlots();drawTries();lamp.className='lamp';lamp.textContent='🔒';$('win').classList.remove('show');heard=0;setPlay(true);drawTape();wordPos('Next: word 1 of '+SEQ_LEN);msg('Press the BLACK button to start.'); }
+  else if(cmd==='PLAYING'){ playing=true;heard=+a||heard;setPlay(false);$('again').disabled=true;lamp.textContent='';tapeStart(heard);letterNo=0;letterGap=true;wordPos('Word '+heard+' of '+SEQ_LEN);msg('Whoop! Word '+heard+' is starting…'); }
+  else if(cmd==='DONE'){ playing=false;setPlay(true);lamp.textContent='🔒';lamp.classList.remove('on');const n=+a||heard;wordPos('Heard word '+n+' of '+SEQ_LEN);msg(n>=SEQ_LEN?'That was word '+SEQ_LEN+', the last one. Now press the colour buttons in order.':'Press BLACK for word '+(n+1)+'.'); }
   else if(cmd==='PRESS'){ if(a==='-'){pressed=[];}else{pressed[(+b)-1]=a;pressed.length=+b;} drawSlots(pressed); lamp.classList.remove('bad'); }
-  else if(cmd==='WRONG'){ left=+a;drawTries();heard=0;setPlay(true);wordPos('Next: word 1 of '+SEQ_LEN);drawTape();bad('Wrong order, '+left+(left===1?' try':' tries')+' left. ▶ starts again at word 1.'); }
+  else if(cmd==='WRONG'){ left=+a;drawTries();heard=0;setPlay(true);wordPos('Next: word 1 of '+SEQ_LEN);drawTape();bad('Wrong order. '+left+(left===1?' try':' tries')+' left. Press BLACK to hear word 1 again.'); }
   else if(cmd==='LOCK'){ left=0;drawTries();heard=0;setPlay(true);drawTape();wordPos('Next: word 1 of '+SEQ_LEN);bad('');countdown(+a); }
   else if(cmd==='LOCKED'){ msg('SHIELD is suspicious. Wait.'); }
   else if(cmd==='OPEN'){ lamp.className='lamp ok';lamp.textContent='🔓';$('code').textContent=uns(clue);$('win').classList.add('show'); if(conn){const r=rpSolved(); if(r)$('rptLine').textContent=r;} }
-  else if(cmd==='STATE'){ if(/open=1/.test(line))onLine('OPEN'); else{ const m=line.match(/attemptsLeft=(\d)/); if(m){left=+m[1];drawTries();} const w=line.match(/word=(\d)/); setPlay(true); if(w)wordPos('Next: word '+w[1]+' of '+SEQ_LEN); msg('Press ▶ for the next word'); } }
+  else if(cmd==='STATE'){ if(/open=1/.test(line))onLine('OPEN'); else{ const m=line.match(/attemptsLeft=(\d)/); if(m){left=+m[1];drawTries();} const w=line.match(/word=(\d)/); setPlay(true); if(w)wordPos('Next: word '+w[1]+' of '+SEQ_LEN); msg('Press the BLACK button for the next word.'); } }
   else if(cmd==='UNIT'){ $('unit').value=a;$('unitV').textContent=a; }
+  else if(cmd==='REPLAYS'){ showReps(a,b); }
+  else if(cmd==='NOREPLAY'){ msg('You used all 3 “hear again”. Press the colour buttons in the order you have.'); }
 }
 function bad(t){ const l=$('lamp');l.classList.remove('bad');void l.offsetWidth;l.classList.add('bad');setTimeout(()=>{pressed=[];drawSlots();},600);msg(t); }
 function countdown(s){ clearInterval(lockT); const end=Date.now()+s*1000;
@@ -274,631 +307,650 @@ async function connectSerial(){
 }
 
 /* ---------- install the lock code on the Arduino (STK500, same as the Arduino IDE) ---------- */
-const HEX=`/*HEX*/:100000000C94BB000C94E3000C94E3000C94E3000C
-:100010000C94E3000C94E3000C94E3000C9410099E
-:100020000C94E3000C94E3000C94E3000C94E300C4
-:100030000C94E3000C94E3000C94E3000C94E300B4
-:100040000C94C6080C94E3000C9492090C946C096F
-:100050000C94E3000C94E3000C94E3000C94E30094
-:100060000C94E3000C94E300444F4E452000535998
+const HEX=`/*HEX*/:100000000C94C6000C94EE000C94EE000C94EE00E0
+:100010000C94EE000C94EE000C94EE000C9462092B
+:100020000C94EE000C94EE000C94EE000C94EE0098
+:100030000C94EE000C94EE000C94EE000C94EE0088
+:100040000C9418090C94EE000C94E4090C94BE096D
+:100050000C94EE000C94EE000C94EE000C94EE0068
+:100060000C94EE000C94EE00444F4E452000535982
 :100070004D202F0053594D2000504C4159494E47B7
-:1000800020005052455353202D203000524541440A
-:10009000590020776F72643D0020756E69743D00D1
-:1000A000206C6F636B3D0020617474656D707473B8
-:1000B0004C6566743D0020656E74657265643D0034
-:1000C0005354415445206F70656E3D00414E535767
-:1000D000455220005049544348200057414954207C
-:1000E000004741502000554E49542000505245537E
-:1000F00053202D203000000000002300260029009E
-:100100004F50454E0057524F4E4720004C4F434BE7
-:100110002000505245535320004C4F434B45440060
-:1001200000000000240027002A0000000008000250
-:1001300001000003040700000000000000000102AD
-:100140000408102040800102040810200102040865
-:10015000102000000000250028002B0004040404E7
-:100160000404040402020202020203030303030361
-:100170000200C409220F11241FBECFEFD8E0DEBF5A
-:10018000CDBF12E0A0E0B1E0E6E0F6E202C00590EB
-:100190000D92A030B107D9F722E0A0E0B2E001C093
-:1001A0001D92A23FB207E1F710E0CAEBD0E004C015
-:1001B0002197FE010E94D410C93BD107C9F70E94C4
-:1001C000F6090C94F6120C940000833081F028F4A8
-:1001D000813099F08230A9F008958730A9F08830F5
-:1001E000C9F08430B1F4809180008F7D03C080918C
-:1001F00080008F7780938000089584B58F7784BDC9
-:10020000089584B58F7DFBCF8091B0008F77809368
-:10021000B00008958091B0008F7DF9CF1F93CF93E8
-:10022000DF93282F30E0F901E65DFE4F8491F9015C
-:10023000E25CFE4FD491F901E45AFE4FC491CC2305
-:10024000A9F0162F81110E94E500EC2FF0E0EE0FCF
-:10025000FF1FEE5AFE4FA591B4918FB7F894EC9121
-:10026000111108C0D095DE23DC938FBFDF91CF91B1
-:100270001F910895DE2BF8CFCF93DF9390E0FC0120
-:10028000E25CFE4F2491845A9E4FFC0184918823A6
-:10029000D1F090E0880F991FFC01E05EFE4FA59120
-:1002A000B491FC01EE5AFE4FC591D491623071F4C5
-:1002B0009FB7F8943C91822F809583238C93E8819B
-:1002C0002E2B28839FBFDF91CF9108958FB7F8948D
-:1002D000EC912E2B2C938FBFF6CF4F925F926F92A3
-:1002E0007F928F929F92AF92BF92CF92DF92EF92C6
-:1002F000FF920F931F93CF93DF9300D000D01F92F4
-:10030000CDB7DEB78C012A013B0180910B0189300A
-:10031000C9F08F3F09F47FC00F900F900F900F909E
-:100320000F90DF91CF911F910F91FF90EF90DF9091
-:10033000CF90BF90AF909F908F907F906F905F9085
-:100340004F900895E0E7F1E084918D8387FDE4CF3D
-:1003500061E089E00E943C018D81882321F09D812C
-:10036000923009F05CC14801B12CA12C60E072E12F
-:100370008AE790E0A50198010E94121029833A8330
-:100380004B835C8369017A0181E0C81AD108E108D6
-:10039000F1089FEFC916D104E104F10409F00CF44F
-:1003A00013C160E472E48FE090E0A50198010E941F
-:1003B000121069017A0181E0C81AD108E108F10838
-:1003C0009D81923009F098C08FEFC816D104E104E6
-:1003D000F10409F00CF4DDC160E970ED83E090E018
-:1003E000A50198010E94121069017A0191E0C91AD1
-:1003F000D108E108F1088FEFC816D104E104F10437
-:1004000011F00CF0A3C183E09091B100987F892B8B
-:100410008093B100E1C089E080930B01E0E7F1E057
-:1004200094919D839F3F09F477CF913029F158F043
-:10043000923009F43FC08D8187FD6ECF61E089E085
-:100440000E943C018CCF14BC15BC84B5826084BD75
-:1004500085B5816085BDE5E6F1E0E491F0E0EE0F61
-:10046000FF1FEE5AFE4F85919491E7E4F1E0E4918D
-:10047000E0933E021D826CCF1092800010928100AA
-:1004800080918100886080938100809181008160EB
-:1004900080938100E5E6F1E0E491F0E0EE0FFF1FCC
-:1004A000EE5AFE4F85919491E7E4F1E0E491E093F8
-:1004B0003D024ECF1092B0001092B1008091B0007A
-:1004C00082608093B0008091B10081608093B10020
-:1004D000E5E6F1E0E491F0E0EE0FFF1FEE5AFE4F8B
-:1004E0008591949190933C0280933B02E7E4F1E084
-:1004F000E491E0933A022CCF9FEFC916D104E104B6
-:10050000F10409F00CF489C068E478EE81E090E031
-:10051000A50198010E94121069017A0181E0C81AB0
-:10052000D108E108F1089D81992309F428C19FEFC2
-:10053000C916D104E104F10409F00CF41EC162E112
-:100540007AE780E090E0A50194010E941210690111
-:100550007A0181E0C81AD108E108F1089D81992348
-:1005600009F4EBC08FEFC816D104E104F10411F0D7
-:1005700008F0BFC086E048CF64E274EF80E090E00E
-:10058000A50194010E94121069017A0181E0C81A44
-:10059000D108E108F10885E09FEFC916D104E10414
-:1005A000F10409F008F430CF62E17AE780E090E0EE
-:1005B000A50194010E94121069017A0191E0C91A03
-:1005C000D108E108F108CECF81E09D8191111CCFC7
-:1005D00095B5987F892B85BD2FEF3FEFA901411479
-:1005E00051046104710409F043C09D81913009F404
-:1005F0005EC0923009F46DC091118ECEC7BC2093BD
-:100600004702309348024093490250934A02809136
-:100610006E00826080936E007FCE82E0D6CFB12CD8
-:10062000A12C60E072E18AE790E0A50198010E94A8
-:10063000121069017A0181E0C81AD108E108F108B5
-:10064000C114D10491E0E906F10404F591E08D8133
-:10065000813011F680918100887F892B8093810001
-:100660002FEF3FEFA9014114510461047104F9F027
-:10067000D801AA0FBB1FA30192010E94311028EEDE
-:1006800033E040E050E00E947B10AFCF68E478EEAA
-:1006900081E090E0A50198010E94121069017A01A1
-:1006A00081E0C81AD108E108F10893E0D0CFD092D8
-:1006B0008900C09288002093430230934402409303
-:1006C00045025093460280916F00826080936F00D4
-:1006D00023CEC092B30020933F0230934002409358
-:1006E00041025093420280917000826080937000BA
-:1006F00013CEC980DA80EB80FC809AE0F594E79411
-:10070000D794C7949A95D1F791E0C91AD108E10816
-:10071000F10887E079CEC980DA80EB80FC808AE03E
-:10072000F594E794D794C7948A95D1F791E0C91AC4
-:10073000D108E108F10885E04BCF8FEFC816D1044E
-:10074000E104F10409F038F784E042CF68E478EE80
-:1007500081E090E0A50198010E94121069017A01E0
-:1007600091E0C91AD108E108F1088FEFC816D10449
-:10077000E104F10411F00CF0FFCE84E045CE8FEFE0
-:10078000C816D104E104F10411F00CF0D8CE83E0D6
-:100790001FCF82E039CE8E50806480937C008091A0
-:1007A0007A00806480937A0080917A0086FDFCCF85
-:1007B000809178009091790008953FB7F8948091E6
-:1007C000360290913702A0913802B091390226B5D5
-:1007D000A89B05C02F3F19F00196A11DB11D3FBF79
-:1007E000BA2FA92F982F8827BC01CD01620F711D48
-:1007F000811D911D42E0660F771F881F991F4A9542
-:10080000D1F708958F929F92AF92BF92CF92DF92CD
-:10081000EF92FF926B017C010E94DD034B015C01B2
-:10082000C114D104E104F104B9F00E94DD03681998
-:1008300079098A099B09683E73408105910580F317
-:1008400021E0C21AD108E108F10888EE880E83E0A1
-:10085000981EA11CB11CE4CFFF90EF90DF90CF90C9
-:10086000BF90AF909F908F90089590910B01891346
-:100870000BC0E0E7F1E0E4919FEF90930B01E130D2
-:1008800049F028F0E23061F060E00C940E01109223
-:100890006E00FACF90916F009D7F90936F00F4CF20
-:1008A000909170009D7F9093700091E09093B000C4
-:1008B0009091B100987F94609093B1001092B30032
-:1008C000E3CFAF92BF92CF92DF92EF92FF920F935E
-:1008D0001F93CF93DF936C017B018B01040F151FD6
-:1008E000EB015E01AE18BF08C017D10759F069913E
-:1008F000D601ED91FC910190F081E02DC6010995A2
-:10090000892B79F7C501DF91CF911F910F91FF904E
-:10091000EF90DF90CF90BF90AF900895FC01538D82
-:10092000448D252F30E0842F90E0821B930B5417C9
-:1009300010F0CF96089501970895FC01918D828D56
-:10094000981761F0A28DAE0FBF2FB11D5D968C91EF
-:10095000928D9F5F9F73928F90E008958FEF9FEF2E
-:100960000895FC01918D828D981731F0828DE80FEA
-:10097000F11D858D90E008958FEF9FEF0895FC01A4
-:10098000918D228D892F90E0805C9F4F821B910971
-:100990008F73992708958BE492E00E94BF0421E0B1
-:1009A000892B09F420E0822F089580E090E0892BC4
-:1009B00029F00E94CB0481110C9400000895FC01E1
-:1009C000A48DA80FB92FB11DA35ABF4F2C91848DB0
-:1009D00090E001968F739927848FA689B7892C930D
-:1009E000A089B1898C91837080648C93938D848D60
-:1009F000981306C00288F389E02D80818F7D808363
-:100A00000895EF92FF920F931F93CF93DF93EC0122
-:100A100081E0888F9B8D8C8D98131AC0E889F989A5
-:100A2000808185FF15C09FB7F894EE89FF896083A8
-:100A3000E889F98980818370806480839FBF81E029
-:100A400090E0DF91CF911F910F91FF90EF9008956B
-:100A5000F62E0B8D10E00F5F1F4F0F731127E02E46
-:100A60008C8D8E110CC00FB607FCFACFE889F9897E
-:100A7000808185FFF5CFCE010E94DF04F1CFEB8DA1
-:100A8000EC0FFD2FF11DE35AFF4FF0829FB7F89452
-:100A90000B8FEA89FB8980818062CFCF0F931F93F0
-:100AA000CF93DF938C01D0E0C0E0F801EC0FFD1F85
-:100AB0006491662341F08BE492E00E940105892B4A
-:100AC00011F02196F2CFCE01DF91CF911F910F91BE
-:100AD0000895682F8BE492E00C940105CF93DF9387
-:100AE000EC01888D8823B9F0AA89BB89E889F98946
-:100AF0008C9185FD03C0808186FD0DC00FB607FC7B
-:100B0000F7CF8C9185FFF2CF808185FFEDCFCE01AD
-:100B10000E94DF04E9CFDF91CF910895CF93DF9357
-:100B200061E08DE00E940E01C4EFD1E040E050E0B2
-:100B3000BA01CE010E946D016CE070E080E090E0AF
-:100B40000E940204E296C63F89E0D80779F789E05F
-:100B50000E94350460E08DE00E940E016091040166
-:100B60007091050190E080E0DF91CF910C94020438
-:100B70000F931F93CF93DF93EC018B0161E08DE026
-:100B80000E940E0140E050E0BA01C8010E946D01D0
-:100B9000BE0190E080E00E94020489E00E943504DA
-:100BA00080911302811108C060E08DE0DF91CF9148
-:100BB0001F910F910C940E01DF91CF911F910F9116
-:100BC00008958F929F92AF92BF920F931F93CF93EE
-:100BD000DF93CDB7DEB7A1970FB6F894DEBF0FBE97
-:100BE000CDBF19A2423008F44AE08E010F5D1F4FBD
-:100BF000842E912CB12CA12CA50194010E947B1074
-:100C0000E62FB901CA01EA3044F5E05DD801EE9360
-:100C10008D01232B242B252B79F790E080E0109772
-:100C200069F0FD0101900020E9F73197AF014A1BFF
-:100C30005B0BBD018BE492E00E946104A1960FB6AC
-:100C4000F894DEBF0FBECDBFDF91CF911F910F9102
-:100C5000BF90AF909F908F900895E95CD7CF42E00E
-:100C600050E061E771E08BE492E00C946104CF9373
-:100C7000DF930E944E05EC010E942F068C0F9D1FF2
-:100C8000DF91CF910895CF93DF93BC0190E080E096
-:100C90004AE00E94E105EC010E942F068C0F9D1F87
-:100CA000DF91CF910895CF92DF92EF92FF92CF9391
-:100CB000DF9397FF19C06B017C018DE20E946905EB
-:100CC000EC0166277727CB016C197D098E099F09F6
-:100CD0004AE00E94E1058C0F9D1FDF91CF91FF90AC
-:100CE000EF90DF90CF9008954AE0DF91CF91FF9091
-:100CF000EF90DF90CF900C94E105CF93DF93BC0190
-:100D0000990F880B990B0E945306EC010E942F0645
-:100D10008C0F9D1FDF91CF9108958F929F92AF927C
-:100D2000BF92CF92DF92EF92FF920F931F93CF93D8
-:100D3000DF93F82E80930A0189E790E00E944E0528
-:100D40000F2D10E0E8012196CE010E947D06F110E2
-:100D500002C00E948E05F801EE5FFD4FE081F0E0D9
-:100D6000EE0FFF1FE25BFE4FE080F180B12C8701A8
-:100D70000B0D111DD801EC91EE2309F457C0E2547C
-:100D800033E7832E31E0932EE83138F4F0E0EE0FB4
-:100D9000FF1FE25EFE4F80809180A12C6401CA0C8F
-:100DA000D11CF6018081882379F184E790E00E94CC
-:100DB0004E05D6018C910E9469050E942F06F6010E
-:100DC0002081809108019091090160910201709148
-:100DD00003012E3241F06091000170910101880FF2
-:100DE000991F880F991F0E94B805D60111968C9102
-:100DF000882341F0609108017091090190E080E042
-:100E00000E940204A394CACF8EE690E00E943706A7
-:100E1000F8018181882341F06091060170910701FA
-:100E200090E080E00E940204B394A1CF88E690E0B5
-:100E30000E944E05CE01DF91CF911F910F91FF903F
-:100E4000EF90DF90CF90BF90AF909F908F900C94D9
-:100E50007D068091130281111CC0809101028111D5
-:100E60000AC080910E02882331F010920E0282E8AF
-:100E700090E00E943706809101020E948D068091C9
-:100E8000010290E0019666E070E00E94AC10809351
-:100E90000102089580911302811107C080910A0117
-:100EA00087FD0C9429070C948D060895FC01808120
-:100EB0009181009711F00C9476110895FC018081C6
-:100EC0009181009711F00C94CA0F60E070E0CB01A3
-:100ED0000895FB0144815581FC012481358124174B
-:100EE000350778F080819181009759F0FB0160818E
-:100EF00071816115710529F00E94E81221E0892BAA
-:100F000009F020E0822F0895FC0124813581232BF4
-:100F100039F421E0FB018081882349F020E007C0FB
-:100F2000808191810E94D81221E0892BB9F7822F0C
-:100F300008950F931F93CF93DF93EC0188819981DC
-:100F4000009759F02A813B812617370730F081E05E
-:100F5000DF91CF911F910F9108958B016F5F7F4FAC
-:100F60000E94FF11009759F0998388831B830A839D
-:100F70002C813D81232B59F7FC011082E8CF80E0C2
-:100F8000E7CFEF92FF920F931F93CF93DF93EC0184
-:100F90007B018A01BA010E94990728813981811158
-:100FA00014C02115310519F0C9010E94761119826A
-:100FB00018821D821C821B821A82CE01DF91CF9182
-:100FC0001F910F91FF90EF9008951D830C83B7013F
-:100FD000C9010E94E112F1CFFC011182108213823B
-:100FE000128215821482FB0101900020E9F73197EB
-:100FF000AF01461B570B0C94C107AF92BF92CF9223
-:10100000DF92EF92FF920F931F93CF93DF93EC0148
-:101010006B015A0179012417350720F48B2D5901F2
-:10102000E42EF82E63E771E0CE010E94EC07D601B2
-:1010300014960D911C91A016B10628F5E016F10644
-:1010400008F48701D601ED91FC911197E00FF11F93
-:10105000F08010826D917C916A0D7B1D6115710588
-:10106000F1F0FB0101900020E9F73197AF01461B39
-:10107000570BCE010E94C107F60180819181080FB4
-:10108000191FD801FC92CE01DF91CF911F910F91D2
-:10109000FF90EF90DF90CF90BF90AF900895888140
-:1010A0009981009711F00E947611198218821D8291
-:1010B0001C821B821A82E0CF9F92AF92BF92CF9286
-:1010C000DF92EF92FF920F931F93CF93DF93B12C98
-:1010D000A12C9924939484E0C82ED12CE12CF12CDE
-:1010E00001E010E085E08B1578F58FE0A81228C0AC
-:1010F000992031F110920E02109200021092130208
-:1011000010920F021092100210921102109212020D
-:10111000109201028FEF80930A0160E08DE00E943F
-:101120000E018CE890E0DF91CF911F910F91FF901D
-:10113000EF90DF90CF90BF90AF909F900C943706C8
-:10114000B12CA12C992493940E94720FCB2DD0E046
-:10115000A70196010E941210FE01EE5FFD4F608311
-:101160009801062E01C0220F0A94EAF7A22A91E004
-:101170009B1550F4DF0111979C91691305C03297BC
-:101180009081691301C0912CB394ACCF1F920F9240
-:101190000FB60F9211242F933F938F939F93AF938A
-:1011A000BF938091320290913302A0913402B091AA
-:1011B00035023091310223E0230F2D3758F5019687
-:1011C000A11DB11D2093310280933202909333020E
-:1011D000A0933402B0933502809136029091370289
-:1011E000A0913802B09139020196A11DB11D8093E2
-:1011F000360290933702A0933802B0933902BF9120
-:10120000AF919F918F913F912F910F900FBE0F90B3
-:101210001F90189526E8230F0296A11DB11DD2CF6D
-:101220001F920F920FB60F9211242F933F934F935B
-:101230005F936F937F938F939F93AF93BF93EF933E
-:10124000FF9380913F0290914002A0914102B091A2
-:101250004202892B8A2B8B2BD1F190913A02E0919B
-:101260003B02F0913C0280818927808380913F027C
-:1012700090914002A0914102B091420218161906C5
-:101280001A061B069CF480913F0290914002A091A7
-:101290004102B09142020197A109B10980933F0236
-:1012A00090934002A0934102B0934202FF91EF91CC
-:1012B000BF91AF919F918F917F916F915F914F916E
-:1012C0003F912F910F900FBE0F901F901895809116
-:1012D0000B010E943504EACF1F920F920FB60F92B6
-:1012E00011242F933F934F935F936F937F938F932B
-:1012F0009F93AF93BF93EF93FF938BE492E00E9491
-:10130000DF04FF91EF91BF91AF919F918F917F91FA
-:101310006F915F914F913F912F910F900FBE0F9062
-:101320001F9018951F920F920FB60F9211242F93B2
-:101330008F939F93EF93FF93E0915B02F0915C0298
-:101340008081E0916102F091620282FD1BC0908178
-:10135000809164028F5F8F7320916502821741F044
-:10136000E0916402F0E0E55BFD4F958F80936402AD
-:10137000FF91EF919F918F912F910F900FBE0F9042
-:101380001F9018958081F4CFEBE4F2E01382128273
-:1013900088EE93E0A0E0B0E084839583A683B783D2
-:1013A00083E691E09183808385EC90E09587848744
-:1013B00084EC90E09787868780EC90E0918B808B1F
-:1013C00081EC90E0938B828B82EC90E0958B848B08
-:1013D00086EC90E0978B868B118E128E138E148E76
-:1013E00063E771E088EE92E00C94EC07CF93DF9313
-:1013F000CDB7DEB767970FB6F894DEBF0FBECDBF8F
-:10140000789484B5826084BD84B5816084BD85B5DF
-:10141000826085BD85B5816085BD80916E008160EB
-:1014200080936E0010928100809181008260809391
-:101430008100809181008160809381008091800093
-:101440008160809380008091B10084608093B100BE
-:101450008091B00081608093B00080917A008460B8
-:1014600080937A0080917A00826080937A008091E4
-:101470007A00816080937A0080917A0080688093FE
-:101480007A001092C100E0915B02F0915C0282E070
-:101490008083E0915702F09158021082E091590246
-:1014A000F0915A0280E1808310926302E0915F0222
-:1014B000F091600286E08083E0915D02F0915E022F
-:1014C000808180618083E0915D02F0915E02808185
-:1014D00088608083E0915D02F0915E028081806887
-:1014E0008083E0915D02F0915E0280818F7D808338
-:1014F00061E089E00E943C0161E08DE00E943C01D6
-:10150000EFE5AE2EE1E0BE2EF8E1EF2EF2E0FF2E89
-:10151000ACE2CA2EA2E0DA2E0AE511E099249394F7
-:1015200062E0D8018D918D010E943C01F6019192FB
-:101530006F01D7011D921D921D921D927D01A01673
-:10154000B10671F78EE00E94CB038C018FE00E9400
-:10155000CB036C0175E0CC0CDD1C7A95E1F7C0265D
-:10156000D1260D2C000CEE08FF080E94DD03C616E4
-:10157000D706E806F90631F06C257D258E259F25D6
-:101580000E94C10F0E945C088E01075F1F4F8BE411
-:1015900092E00E94BF04892B09F4CFC28BE492E051
-:1015A0000E949D048A3009F09BC21A8619861C8607
-:1015B0001B861E861D866091E8027091E902611506
-:1015C000710539F04091EC025091ED02C8010E9482
-:1015D000C107A984BA84A114B10431F0ED84FE845A
-:1015E0006501E114F104B1F4E984FA84E114F10431
-:1015F00009F448C0F70181917F01882309F442C0B2
-:10160000082E000C990B0E94BC12F70131978083C1
-:10161000F1CF64014601BFEF8B1A9B0AF60180816E
-:10162000082E000C990B0E940610892B91F7F1E00F
-:10163000EF1AF108EA0CFB1CD7018C91082E000C64
-:10164000990B0E940610892B39F0EC14FD0420F050
-:10165000B1E0EB1AF108F0CFA7014F5F5F4F4C19D3
-:101660005D095E874D87AC14BD0420F4B601C50149
-:101670000E94C412E985FA858D859E85E80FF91FC1
-:101680001082B2CF66E771E0C8010E948407882308
-:1016900071F00E942907C8010E94560750E040E0FF
-:1016A00063E771E088EE92E00E94C10770CF64E7C3
-:1016B00071E0C8010E948407882319F00E944A073C
-:1016C000EACF6BE771E0C8010E948407882339F0F4
-:1016D00010920E028CEE90E00E943706DCCF61E89B
-:1016E00071E0C8010E948407882319F00E945C08F9
-:1016F000D2CF65E871E0CE0101960E94EC07BE01F1
-:101700006F5F7F4FC8010E946907F82ECE010196D6
-:101710000E945607FF2039F12D853E8545E050E0B7
-:10172000B801CE0101960E94FD07CE0101960E94EC
-:101730005E076B01CE0101960E945607C6018055D7
-:1017400091098D3D910520F4D0920901C0920801C4
-:1017500086EE90E00E944E0580910801909109016B
-:101760000E94430698CF6BE871E0CE0101960E947B
-:10177000EC07BE016F5F7F4FC8010E946907F82E1A
-:10178000CE0101960E945607FF2029F12D853E8546
-:1017900044E050E0B801CE0101960E94FD07CE0161
-:1017A00001960E945E076B01CE0101960E945607CA
-:1017B000C601845F91408539914120F4D0920701A0
-:1017C000C092060181EE90E00E944E0580910601D4
-:1017D00090910701C5CF60E971E0CE0101960E94AA
-:1017E000EC07BE016F5F7F4FC8010E946907F82EAA
-:1017F000CE0101960E945607FF2029F12D853E85D6
-:1018000045E050E0B801CE0101960E94FD07CE01EF
-:1018100001960E945E076B01CE0101960E94560759
-:10182000C601845F91408D349D4120F4D092050122
-:10183000C09204018BED90E00E944E05809104015E
-:10184000909105018DCF66E971E0CE0101960E946D
-:10185000EC07BE016F5F7F4FC8010E946907F82E39
-:10186000CE0101960E945607FF2009F467C08D85BE
-:101870009E85079768F0C984DA8460E270E0C6014B
-:1018800006960E94CD127C01EC18FD08892B19F4F4
-:10189000EE24EA94FE2C970146E050E0B801CE0118
-:1018A00001960E94FD07CE0101960E945E074B0142
-:1018B000CE0101960E9456071E141F04E4F52D85E3
-:1018C0003E85A7014F5F5F4FB801CE0101960E9490
-:1018D000FD07CE0101960E945E077B01CE010196B5
-:1018E0000E945607C401885C9109893D9E4020F4FE
-:1018F0009092030180920201C701885C9109893DA1
-:101900009E4020F4F0920101E092000184ED90E00D
-:101910000E944E05609102017091030190E080E009
-:101920004AE00E94E10580E20E9469058091000181
-:101930009091010115CFF12CE12CD4CF6DE971E02C
-:10194000C8010E948407882359F0609102017091B8
-:10195000030180910801909109010E94B8059BCE76
-:1019600066EA71E0C8010E948407882369F06091EB
-:101970000001709101018091080190910901880F87
-:10198000991F880F991FE9CF60EB71E0C8010E9491
-:101990008407882379F0E0900401F090050110920B
-:1019A0000501109204010E948E05F0920501E0925B
-:1019B000040171CE6BEB71E0C8010E94840788239B
-:1019C000C9F08CEC90E00E944E0542E0E42E42E02B
-:1019D000F42ED701ED917D01F0E0EA5AFE4F8081AF
-:1019E0000E946905E8E0F2E0EE15FF0591F70E941C
-:1019F0002F0651CE62EC71E0C8010E948407882353
-:101A000009F449CE80EC90E00E944E0560911302EB
-:101A100070E090E080E00E94530686EB90E00E9428
-:101A20004E0560910E0270E090E080E04AE00E9476
-:101A3000E10587EA90E00E944E058091000263E094
-:101A400070E0681B7109072E000C880B990B0E942F
-:101A50005306C0900F02D0901002E0901102F09057
-:101A600012022FB7F8948091320290913302A09124
-:101A70003402B09135022FBFC81AD90AEA0AFB0A0C
-:101A800080EA90E00E944E0520E030E0A9011C149D
-:101A90001D041E041F0444F4C701B60128EE33E000
-:101AA00040E050E00E941210CA01B9010E945306A2
-:101AB00089E990E00E944E0560910801709109014A
-:101AC00090E080E04AE00E94E10582E990E00E9417
-:101AD0004E058091010290E001960E947D06DBCDCB
-:101AE0008D3009F454CDE090EC02F090ED02F0E27C
-:101AF000EF16F10408F04BCD89831A822FEFE21A1A
-:101B0000F20AB70188EE92E00E949907882309F44F
-:101B10003ECD2091E8023091E9028091EC02909153
-:101B2000ED02BE016F5F7F4F820F931F0E94E11293
-:101B3000F092ED02E092EC022ACD8FB7F8948090FB
-:101B4000320290903302A0903402B09035028FBFE1
-:101B50003CE2232E32E0332E48E152E0588B4F878F
-:101B60006AE571E07A8B698BF12CE12CEB8AA9890B
-:101B7000BA892D91BA8BA98B30E0F901E65DFE4F51
-:101B80008491F901E25CFE4FC490F901E45AFE4FE2
-:101B9000D490DD2009F476C081110E94E500ED2D7E
-:101BA000F0E0EE0FFF1FEA50FF4FA591B491EC91CA
-:101BB000CE2231E020E009F430E0832F922F282F4D
-:101BC0002170F1013081231709F43EC0AF85B88937
-:101BD0004D905D906D907C901397B501A4014419D0
-:101BE0005509660977094F3151056105710560F1A5
-:101BF0008D929D92AD92BC9213972083BB89B43095
-:101C000009F402C1892B01F58091130281111CC0D6
-:101C10002FB7F8948091320290913302A091340250
-:101C2000B09135022FBF40910F0250911002609188
-:101C300011027091120284179507A607B70728F5BD
-:101C400089E191E00E9437063FEFE31AF30A4F85DE
-:101C500058894C5F5F4F588B4F875FEF251A350AC5
-:101C600065E0E616F10409F081CF80E090E0892B71
-:101C700009F48DCC0E94CB04882309F488CC0E94FF
-:101C8000000085CC90E080E09ACFE0910E02DD2448
-:101C9000D394DE0ED0920E02F0E0E85FFD4F4B8849
-:101CA000408282E191E00E944E05F701EA5AFE4F20
-:101CB00080810E94690580E20E9469056D2D70E0B7
-:101CC00090E080E04AE00E94E1050E942F066EEE5F
-:101CD00072E088E290E00E94B80580910E028630A2
-:101CE00008F4B2CFE8E0F2E0A2E0B2E081E02191B6
-:101CF0009D91291380E09EE0692E92E0792E6E1668
-:101D00007F06A9F710920E021092010277247A94AE
-:101D100070920A01882361F121E02093130261E0AF
-:101D20008DE00E940E0180E091E00E94370688E07D
-:101D3000E6E1F1E0DE01119601900D928A95E1F75E
-:101D4000AE014F5F5F4F6A014CE850E060E070E029
-:101D5000D6018D919D916D010E946D016AEA70E03E
-:101D600080E090E00E9402040C151D0569F76CCF1D
-:101D7000D0900002D394D0920002B2E0BD1568F575
-:101D8000109200022FB7F8948091320290913302A2
-:101D9000A0913402B09135022FBF805D9A48AF4FB9
-:101DA000BF4F80930F0290931002A0931102B09343
-:101DB00012028CE091E00E944E054AE06EE170E074
-:101DC00080E090E00E94E1050E942F0668EC70E040
-:101DD00084EF91E00E94B80537CF85E091E00E9442
-:101DE0004E0583E090E08D1991090E947D06EECFAB
-:101DF0008092140290921502A0921602B0921702DD
-:101E000023CF0E94290720CF892B91F380911302C1
-:101E100081111ACF8091140290911502A09116029F
-:101E2000B091170224013501481A590A6A0A7B0A3F
-:101E3000D301C201883E9340A105B10510F30E9471
-:101E40004A0702CF88EE92E00C9456078F929F9239
-:101E5000AF92BF92CF92DF92EF92FF92CF93DF9338
-:101E6000EC01688179818A819B8161157105810509
-:101E7000910521F464E279ED8BE597E02DE133EFF4
-:101E800041E050E00E94121049015A019B01AC014F
-:101E9000A7EAB1E40E9431106B017C01ACEEB4EF13
-:101EA000A50194010E943F10C60ED71EE81EF91E20
-:101EB000F7FE06C081E0C81AD108E10880E8F80AF8
-:101EC000C882D982EA82FB82C701B6019F77DF917F
-:101ED000CF91FF90EF90DF90CF90BF90AF909F9009
-:101EE0008F9008958F929F92AF92BF92CF92DF9280
-:101EF000EF92FF9260910C0170910D0180910E01A3
-:101F000090910F01611571058105910521F464E23D
-:101F100079ED8BE597E02DE133EF41E050E00E9451
-:101F2000121049015A019B01AC01A7EAB1E40E94D9
-:101F300031106B017C01ACEEB4EFA50194010E945D
-:101F40003F10C60ED71EE81EF91EF7FE06C081E040
-:101F5000C81AD108E10880E8F80AC0920C01D092B2
-:101F60000D01E0920E01F0920F01C701B6019F77BB
-:101F7000FF90EF90DF90CF90BF90AF909F908F90A9
-:101F8000089560930C0170930D0180930E0190935E
-:101F90000F0108951F93FC0199278827BC01E8943D
-:101FA00011911032E9F3193010F01E30C8F31B32D2
-:101FB00051F01D3249F4689406C00E94F10F610F80
-:101FC000711D811D911D119110531A30B0F33EF413
-:101FD00090958095709561957F4F8F4F9F4F1F9182
-:101FE0000895592F482F372F262F660F771F881FE8
-:101FF000991F660F771F881F991F620F731F841F19
-:10200000951F660F771F881F991F089591110C94D3
-:102010000F10803219F089508550C8F7089599271C
-:1020200088270895052E97FB1EF400940E9429101E
-:1020300057FD07D00E947B1007FC03D04EF40C9490
-:10204000291050954095309521953F4F4F4F5F4F48
-:10205000089590958095709561957F4F8F4F9F4F14
-:1020600008950E949D10A59F900DB49F900DA49F70
-:10207000800D911D11240895B7FF0C9431100E941A
-:102080003110821B930B08952F923F924F925F92D3
-:102090006F927F928F929F92AF92BF92CF92DF9278
-:1020A000EF92FF920F931F93CF93DF93CDB7DEB7DD
-:1020B000CA1BDB0B0FB6F894DEBF0FBECDBF099471
-:1020C0002A88398848885F846E847D848C849B84C8
-:1020D000AA84B984C884DF80EE80FD800C811B81D6
-:1020E000AA81B981CE0FD11D0FB6F894DEBF0FBE05
-:1020F000CDBFED010895A1E21A2EAA1BBB1BFD0165
-:102100000DC0AA1FBB1FEE1FFF1FA217B307E407D6
-:10211000F50720F0A21BB30BE40BF50B661F771F2E
-:10212000881F991F1A9469F760957095809590950E
-:102130009B01AC01BD01CF010895A29FB001B39FE7
-:10214000C001A39F700D811D1124911DB29F700DC0
-:10215000811D1124911D089597FB072E16F40094FC
-:1021600007D077FD09D00E94C01007FC05D03EF4CF
-:10217000909581959F4F0895709561957F4F089533
-:10218000AA1BBB1B51E107C0AA1FBB1FA617B7079D
-:1021900010F0A61BB70B881F991F5A95A9F78095B9
-:1021A0009095BC01CD010895EE0FFF1F0590F491AD
-:1021B000E02D09940F931F93CF93DF938230910505
-:1021C00010F482E090E0E091F002F091F10230E052
-:1021D00020E0B0E0A0E0309799F42115310509F432
-:1021E0004AC0281B390B24303105D8F58A819B81E0
-:1021F0006115710589F1FB0193838283FE0111C092
-:10220000408151810281138148175907E0F0481736
-:10221000590799F4109761F012960C931297139640
-:102220001C933296CF01DF91CF911F910F910895AA
-:102230000093F0021093F102F4CF2115310551F013
-:102240004217530738F0A901DB019A01BD01DF01F4
-:10225000F801C1CFEF01F9CF9093F1028093F00222
-:10226000CDCFFE01E20FF31F8193919322503109EC
-:1022700039832883D7CF2091EE023091EF02232BB0
-:1022800041F420911201309113013093EF02209319
-:10229000EE0220911001309111012115310541F418
-:1022A0002DB73EB74091140150911501241B350BF9
-:1022B000E091EE02F091EF02E217F307A0F42E1B7B
-:1022C0003F0B2817390778F0AC014E5F5F4F24179A
-:1022D000350748F04E0F5F1F5093EF024093EE0218
-:1022E000819391939FCFF0E0E0E09CCFCF93DF9379
-:1022F0000097E9F0FC01329713821282A091F0025C
-:10230000B091F102ED0130E020E01097A1F42081BE
-:102310003181820F931F2091EE023091EF02281736
-:10232000390709F061C0F093EF02E093EE02DF910C
-:10233000CF910895EA01CE17DF07E8F54A815B8166
-:102340009E0141155105B1F7E901FB83EA834991EB
-:102350005991C40FD51FEC17FD0761F4808191815D
-:102360000296840F951FE901998388838281938166
-:102370009B838A83F0E0E0E012968D919C91139705
-:102380000097B9F52D913C911197CD010296820FDE
-:10239000931F2091EE023091EF022817390739F68A
-:1023A000309751F51092F1021092F002B093EF02C3
-:1023B000A093EE02BCCFD383C28340815181840FAE
-:1023C000951FC817D90761F44E5F5F4F88819981C7
-:1023D000480F591F518340838A819B819383828355
-:1023E0002115310509F0B0CFF093F102E093F0022E
-:1023F0009ECFFD01DC01C0CF13821282D7CFB0E0A7
-:10240000A0E0E5E0F2E10C9446108C01009751F455
-:10241000CB010E94DA108C01C801CDB7DEB7E0E134
-:102420000C946210FC01E60FF71F9C012250310949
-:10243000E217F30708F49DC0D901CD91DC91119703
-:10244000C617D70798F0C530D10530F3CE010497F1
-:102450008617970708F3C61BD70B2297C193D19312
-:102460006D937C93CF010E947611D6CF5B01AC1A9D
-:10247000BD0A4C018C0E9D1EA091F002B091F1029C
-:10248000512C412CF12CE12C109731F58091EE026A
-:102490009091EF028815990509F05CC04616570621
-:1024A00008F058C08091100190911101009741F4FB
-:1024B0008DB79EB74091140150911501841B950B67
-:1024C000E817F90708F055C0F093EF02E093EE0229
-:1024D000F90171836083A0CF8D919C911197129621
-:1024E0006C90129713967C901397A815B90559F51F
-:1024F0006C0142E0C40ED11CCA14DB0420F1AC0113
-:102500004A195B09DA011296159780F0628273828C
-:1025100051834083D9016D937C93E114F10471F0F0
-:10252000D7011396FC93EE93129776CF22968C0FD9
-:102530009D1FF90191838083F301EFCFF093F102A6
-:10254000E093F00269CF4816590608F42C017D018A
-:10255000D3019ACFCB010E94DA107C01009749F099
-:10256000AE01B8010E94C412C8010E947611870111
-:1025700053CF10E000E050CF9111089581568A5159
-:1025800008F4805285580895FB01DC0102C00190D7
-:102590000D9241505040D8F70895FC018191861763
-:1025A00021F08823D9F7992708953197CF0108950D
-:1025B000FB01DC018D91019080190110D9F3990B79
-:1025C0000895FB01DC0101900D920020E1F70895D0
-:1025D000FB01DC014150504030F08D910190801999
-:1025E00019F40020B9F7881B990B089510E0CAEB85
-:1025F000D0E004C0FE010E94D4102196CB3BD1074D
-:06260000C9F7F894FFCFBA
-:102606008A020807B80BD007B400FFFF01000000DC
-:102616000000F20280000B02930210031704C901A6
-:102626007301D401DE0173017301CE01D50173017B
-:102636007301D30173017301D80173017301DC01C6
-:102646007301DA01E0017301E5017301E401E901B7
-:10265600ED01F201F8015242575902030405060042
-:10266600000000010561048E046E05BF049D04B1DF
-:10267600040D0A005245504C415900434C45415205
-:10268600004E455700554E49542000474150200002
-:102696005741495420005049544348200044454D71
-:1026A6004F20444F540044454D4F20444153480069
-:1026B60044454D4F20535441525400414E535745C3
-:1026C6005200535441545553002D2E2E2E002E2EBB
-:1026D6002E2E002E2D2E2E002D2D2D002E2D2E00D1
-:1026E6002E2E2D002D2E2D2D0052454400424C55E8
-:1026F600450057484954450059454C4C4F57000032
+:1000800020002D202D005245504C41595320004E48
+:100090004F5245504C4159005052455353202D204A
+:1000A000300052454144590020776F72643D002072
+:1000B000756E69743D00206C6F636B3D0020617448
+:1000C00074656D7074734C6566743D0020656E7464
+:1000D000657265643D005354415445206F70656EF0
+:1000E0003D00414E5357455220005049544348204B
+:1000F000005741495420004741502000554E495473
+:1001000020005052455353202D20300000000000A5
+:100110002300260029004F50454E0057524F4E47AE
+:1001200020004C4F434B2000505245535320004C6D
+:100130004F434B45440000000000240027002A00E4
+:100140000000000800020100000304070000000096
+:100150000000000001020408102040800102040891
+:1001600010200102040810200000000025002800D3
+:100170002B00040404040404040402020202020228
+:100180000303030303030200160AC90F11241FBE51
+:10019000CFEFD8E0DEBFCDBF12E0A0E0B1E0E4E0F9
+:1001A000F7E202C005900D92AA32B107D9F723E019
+:1001B000AAE2B2E001C01D92A931B207E1F710E056
+:1001C000C5ECD0E004C02197FE010E945311C43C4D
+:1001D000D107C9F70E94480A0C9475130C940000CB
+:1001E000833081F028F4813099F08230A9F00895AD
+:1001F0008730A9F08830C9F08430B1F48091800054
+:100200008F7D03C0809180008F7780938000089558
+:1002100084B58F7784BD089584B58F7DFBCF8091A1
+:10022000B0008F778093B00008958091B0008F7DEB
+:10023000F9CF1F93CF93DF93282F30E0F901E05CD3
+:10024000FE4F8491F901EC5AFE4FD491F901EE581A
+:10025000FE4FC491CC23A9F0162F81110E94F0000B
+:10026000EC2FF0E0EE0FFF1FE859FE4FA591B4917F
+:100270008FB7F894EC91111108C0D095DE23DC9370
+:100280008FBFDF91CF911F910895DE2BF8CFCF93D1
+:10029000DF9390E0FC01EC5AFE4F24918E589E4F64
+:1002A000FC0184918823D1F090E0880F991FFC0114
+:1002B000EA5CFE4FA591B491FC01E859FE4FC5914F
+:1002C000D491623071F49FB7F8943C91822F80955D
+:1002D00083238C93E8812E2B28839FBFDF91CF91BE
+:1002E00008958FB7F894EC912E2B2C938FBFF6CFF7
+:1002F0004F925F926F927F928F929F92AF92BF9236
+:10030000CF92DF92EF92FF920F931F93CF93DF93E1
+:1003100000D000D01F92CDB7DEB78C012A013B017F
+:1003200080910D018930C9F08F3F09F47FC00F9093
+:100330000F900F900F900F90DF91CF911F910F9121
+:10034000FF90EF90DF90CF90BF90AF909F908F90F5
+:100350007F906F905F904F900895E6E8F1E0849170
+:100360008D8387FDE4CF61E089E00E9447018D81A4
+:10037000882321F09D81923009F05CC14801B12CA5
+:10038000A12C60E072E18AE790E0A50198010E944B
+:10039000B91029833A834B835C8369017A0181E038
+:1003A000C81AD108E108F1089FEFC916D104E10489
+:1003B000F10409F00CF413C160E472E48FE090E002
+:1003C000A50198010E94B91069017A0181E0C81A5B
+:1003D000D108E108F1089D81923009F098C08FEFB3
+:1003E000C816D104E104F10409F00CF4DDC160E9A0
+:1003F00070ED83E090E0A50198010E94B9106901B9
+:100400007A0191E0C91AD108E108F1088FEFC81606
+:10041000D104E104F10411F00CF0A3C183E0909148
+:10042000B100987F892B8093B100E1C089E080936F
+:100430000D01E6E8F1E094919D839F3F09F477CFA9
+:10044000913029F158F0923009F43FC08D8187FD39
+:100450006ECF61E089E00E9447018CCF14BC15BCCF
+:1004600084B5826084BD85B5816085BDEBE7F1E030
+:10047000E491F0E0EE0FFF1FE859FE4F8591949153
+:10048000EDE5F1E0E491E09365021D826CCF1092FE
+:1004900080001092810080918100886080938100AB
+:1004A00080918100816080938100EBE7F1E0E4912D
+:1004B000F0E0EE0FFF1FE859FE4F85919491EDE5B6
+:1004C000F1E0E491E09364024ECF1092B0001092FC
+:1004D000B1008091B00082608093B0008091B10043
+:1004E00081608093B100EBE7F1E0E491F0E0EE0F82
+:1004F000FF1FE859FE4F859194919093630280937A
+:100500006202EDE5F1E0E491E09361022CCF9FEF10
+:10051000C916D104E104F10409F00CF489C068E4BF
+:1005200078EE81E090E0A50198010E94B910690180
+:100530007A0181E0C81AD108E108F1089D81992368
+:1005400009F428C19FEFC916D104E104F10409F0B0
+:100550000CF41EC162E17AE780E090E0A50194010D
+:100560000E94B91069017A0181E0C81AD108E10836
+:10057000F1089D81992309F4EBC08FEFC816D104CF
+:10058000E104F10411F008F0BFC086E048CF64E256
+:1005900074EF80E090E0A50194010E94B910690118
+:1005A0007A0181E0C81AD108E108F10885E09FEFDF
+:1005B000C916D104E104F10409F008F430CF62E176
+:1005C0007AE780E090E0A50194010E94B9106901EA
+:1005D0007A0191E0C91AD108E108F108CECF81E093
+:1005E0009D8191111CCF95B5987F892B85BD2FEFEB
+:1005F0003FEFA901411451046104710409F043C0A3
+:100600009D81913009F45EC0923009F46DC0911162
+:100610008ECEC7BC20936E0230936F02409370025F
+:100620005093710280916E00826080936E007FCE45
+:1006300082E0D6CFB12CA12C60E072E18AE790E095
+:10064000A50198010E94B91069017A0181E0C81AD8
+:10065000D108E108F108C114D10491E0E906F104E0
+:1006600004F591E08D81813011F680918100887FC1
+:10067000892B809381002FEF3FEFA9014114510492
+:1006800061047104F9F0D801AA0FBB1FA301920104
+:100690000E94D81028EE33E040E050E00E94221182
+:1006A000AFCF68E478EE81E090E0A50198010E9468
+:1006B000B91069017A0181E0C81AD108E108F1088E
+:1006C00093E0D0CFD0928900C092880020936A0234
+:1006D00030936B0240936C0250936D0280916F00D7
+:1006E000826080936F0023CEC092B3002093660295
+:1006F00030936702409368025093690280917000C2
+:1007000082608093700013CEC980DA80EB80FC8019
+:100710009AE0F594E794D794C7949A95D1F791E02D
+:10072000C91AD108E108F10887E079CEC980DA80DA
+:10073000EB80FC808AE0F594E794D794C7948A957F
+:10074000D1F791E0C91AD108E108F10885E04BCF53
+:100750008FEFC816D104E104F10409F038F784E002
+:1007600042CF68E478EE81E090E0A50198010E9414
+:10077000B91069017A0191E0C91AD108E108F108BC
+:100780008FEFC816D104E104F10411F00CF0FFCE94
+:1007900084E045CE8FEFC816D104E104F10411F0D6
+:1007A0000CF0D8CE83E01FCF82E039CE8E5080642B
+:1007B00080937C0080917A00806480937A0080919D
+:1007C0007A0086FDFCCF80917800909179000895A1
+:1007D0003FB7F89480915D0290915E02A0915F0214
+:1007E000B091600226B5A89B05C02F3F19F0019675
+:1007F000A11DB11D3FBFBA2FA92F982F8827BC017B
+:10080000CD01620F711D811D911D42E0660F771FA2
+:10081000881F991F4A95D1F708958F929F92AF92A2
+:10082000BF92CF92DF92EF92FF926B017C010E9408
+:10083000E8034B015C01C114D104E104F104B9F0F7
+:100840000E94E803681979098A099B09683E734088
+:100850008105910580F321E0C21AD108E108F10871
+:1008600088EE880E83E0981EA11CB11CE4CFFF9097
+:10087000EF90DF90CF90BF90AF909F908F900895B2
+:1008800090910D0189130BC0E6E8F1E0E4919FEF30
+:1008900090930D01E13049F028F0E23061F060E022
+:1008A0000C94190110926E00FACF90916F009D7F09
+:1008B00090936F00F4CF909170009D7F90937000A3
+:1008C00091E09093B0009091B100987F94609093E4
+:1008D000B1001092B300E3CFAF92BF92CF92DF92FC
+:1008E000EF92FF920F931F93CF93DF936C017B01E5
+:1008F0008B01040F151FEB015E01AE18BF08C01776
+:10090000D10759F06991D601ED91FC910190F081E8
+:10091000E02DC6010995892B79F7C501DF91CF91AB
+:100920001F910F91FF90EF90DF90CF90BF90AF900D
+:100930000895FC01538D448D252F30E0842F90E0E5
+:10094000821B930B541710F0CF96089501970895CA
+:10095000FC01918D828D981761F0A28DAE0FBF2F93
+:10096000B11D5D968C91928D9F5F9F73928F90E0E9
+:1009700008958FEF9FEF0895FC01918D828D981758
+:1009800031F0828DE80FF11D858D90E008958FEF95
+:100990009FEF0895FC01918D228D892F90E0805C5E
+:1009A0009F4F821B91098F739927089582E792E0E8
+:1009B0000E94CA0421E0892B09F420E0822F0895C7
+:1009C00080E090E0892B29F00E94D60481110C94DC
+:1009D00000000895FC01A48DA80FB92FB11DA35AE2
+:1009E000BF4F2C91848D90E001968F739927848F4F
+:1009F000A689B7892C93A089B1898C918370806472
+:100A00008C93938D848D981306C00288F389E02D12
+:100A100080818F7D80830895EF92FF920F931F93C3
+:100A2000CF93DF93EC0181E0888F9B8D8C8D9813A1
+:100A30001AC0E889F989808185FF15C09FB7F894AD
+:100A4000EE89FF896083E889F989808183708064F9
+:100A500080839FBF81E090E0DF91CF911F910F9144
+:100A6000FF90EF900895F62E0B8D10E00F5F1F4F53
+:100A70000F731127E02E8C8D8E110CC00FB607FC62
+:100A8000FACFE889F989808185FFF5CFCE010E94F0
+:100A9000EA04F1CFEB8DEC0FFD2FF11DE35AFF4F70
+:100AA000F0829FB7F8940B8FEA89FB89808180627E
+:100AB000CFCF0F931F93CF93DF938C01D0E0C0E093
+:100AC000F801EC0FFD1F6491662341F082E792E08C
+:100AD0000E940C05892B11F02196F2CFCE01DF91F7
+:100AE000CF911F910F910895682F82E792E00C94A7
+:100AF0000C05CF93DF93EC01888D8823B9F0AA8988
+:100B0000BB89E889F9898C9185FD03C0808186FDC8
+:100B10000DC00FB607FCF7CF8C9185FFF2CF808117
+:100B200085FFEDCFCE010E94EA04E9CFDF91CF919E
+:100B30000895CF93DF9361E08DE00E941901C4EF27
+:100B4000D1E040E050E0BA01CE010E9478016CE0B3
+:100B500070E080E090E00E940D04E296C63F89E0DC
+:100B6000D80779F789E00E94400460E08DE00E9498
+:100B70001901609104017091050190E080E0DF911E
+:100B8000CF910C940D040F931F93CF93DF93EC013F
+:100B90008B0161E08DE00E94190140E050E0BA0154
+:100BA000C8010E947801BE0190E080E00E940D041F
+:100BB00089E00E94400480913A02811108C060E0FF
+:100BC0008DE0DF91CF911F910F910C941901DF916E
+:100BD000CF911F910F910895FC0101900020E9F73A
+:100BE0003197AF01481B590BBC0182E792E00C948E
+:100BF0006C0487E791E00C94EC05CF93DF930E949F
+:100C00005905EC010E94F9058C0F9D1FDF91CF91D2
+:100C100008958F929F92AF92BF920F931F93CF939D
+:100C2000DF93CDB7DEB7A1970FB6F894DEBF0FBE46
+:100C3000CDBF19A2423008F44AE08E010F5D1F4F6C
+:100C4000842E912CB12CA12CA50194010E9422117B
+:100C5000E62FB901CA01EA30F4F4E05DD801EE9361
+:100C60008D01232B242B252B79F790E080E0109722
+:100C700019F0CD010E94EC05A1960FB6F894DEBFE5
+:100C80000FBECDBFDF91CF911F910F91BF90AF905D
+:100C90009F908F900895E95CE1CFCF92DF92EF9221
+:100CA000FF92CF93DF9397FF19C06B017C018DE218
+:100CB0000E947405EC0166277727CB016C197D092A
+:100CC0008E099F094AE00E9409068C0F9D1FDF9143
+:100CD000CF91FF90EF90DF90CF9008954AE0DF91A1
+:100CE000CF91FF90EF90DF90CF900C940906CF93B7
+:100CF000DF93BC01990F880B990B0E944D06EC0104
+:100D00000E94F9058C0F9D1FDF91CF9108958F925E
+:100D10009F92AF92BF92CF92DF92EF92FF920F938A
+:100D20001F93CF93DF93082F80930C0189E790E006
+:100D30000E94590510E0E8012196CE010E94770635
+:100D40000E949905F801E35DFD4FE081F0E0EE0FB0
+:100D5000FF1FEC5AFE4FE080F180B12C87010B0D94
+:100D6000111DD801EC91EE2309F453C08FEB8E0FC7
+:100D70008A31E8F5EE0FFF0BE256FF4F808091803D
+:100D8000A12C6401CA0CD11CF6018081882379F161
+:100D900084E790E00E945905D6018C910E94740569
+:100DA0000E94F905F60120818091080190910901C6
+:100DB00060910201709103012E3241F060910001B7
+:100DC00070910101880F991F880F991F0E94C30518
+:100DD000D60111968C91882341F0609108017091A1
+:100DE000090190E080E00E940D04A394CACF8EE632
+:100DF00090E00E94FD05F8018181882341F0609117
+:100E000006017091070190E080E00E940D04B39408
+:100E1000A5CF88E690E00E945905CE01DF91CF91E1
+:100E20001F910F91FF90EF90DF90CF90BF90AF9008
+:100E30009F908F900C947706CF93DF93BC0190E046
+:100E400080E04AE00E940906EC010E94F9058C0F3F
+:100E50009D1FDF91CF91089586E890E00E9459058B
+:100E600080910B018F3F21F482E890E00C94FD0506
+:100E700060910A0170E090E080E04AE00E9409067B
+:100E800080E20E94740560910B0170E090E080E0C8
+:100E90004AE00E9409060C94F90590912B02292F33
+:100EA00030E0082E02C0359527950A94E2F720FD20
+:100EB0000BC021E030E001C0220F8A95EAF7922BA7
+:100EC00090932B0281E0089580910B018F3FD1F325
+:100ED00080910A0181110CC08FE890E00E94FD050D
+:100EE00068EC70E086E990E00E94C30580E0089518
+:100EF000815080930A010E942C07E4CF80913A022E
+:100F0000811120C080912C020E944D078823D1F0CE
+:100F100080912C0281110AC080913502882331F022
+:100F20001092350288E990E00E94FD0580912C0224
+:100F30000E94870680912C0290E001968370992789
+:100F400080932C02089580913A0281110DC0809106
+:100F50000C0187FD0C947E070E944D07882321F029
+:100F600080910C010C9487060895FC018081918189
+:100F7000009711F00C94F5110895FC018081918186
+:100F8000009711F00C94711060E070E0CB010895AF
+:100F9000FB0144815581FC012481358124173507EB
+:100FA00078F080819181009759F0FB016081718117
+:100FB0006115710529F00E94671321E0892B09F062
+:100FC00020E0822F0895FC0124813581232B39F400
+:100FD00021E0FB018081882349F020E007C0808167
+:100FE00091810E94571321E0892BB9F7822F089530
+:100FF0000F931F93CF93DF93EC0188819981009722
+:1010000059F02A813B812617370730F081E0DF91C4
+:10101000CF911F910F9108958B016F5F7F4F0E94B9
+:101020007E12009759F0998388831B830A832C8151
+:101030003D81232B59F7FC011082E8CF80E0E7CFF8
+:10104000EF92FF920F931F93CF93DF93EC017B01FD
+:101050008A01BA010E94F80728813981811114C0E0
+:101060002115310519F0C9010E94F5111982188264
+:101070001D821C821B821A82CE01DF91CF911F91AB
+:101080000F91FF90EF9008951D830C83B701C90164
+:101090000E946013F1CFFC01118210821382128230
+:1010A00015821482FB0101900020E9F73197AF010E
+:1010B000461B570B0C942008AF92BF92CF92DF9241
+:1010C000EF92FF920F931F93CF93DF93EC016B018D
+:1010D0005A0179012417350720F48B2D5901E42E8C
+:1010E000F82E69E771E0CE010E944B08D6011496F4
+:1010F0000D911C91A016B10628F5E016F10608F432
+:101100008701D601ED91FC911197E00FF11FF0805E
+:1011100010826D917C916A0D7B1D61157105F1F056
+:10112000FB0101900020E9F73197AF01461B570BF7
+:10113000CE010E942008F60180819181080F191FBD
+:10114000D801FC92CE01DF91CF911F910F91FF90BA
+:10115000EF90DF90CF90BF90AF90089588819981F4
+:10116000009711F00E94F511198218821D821C82CD
+:101170001B821A82E0CFCF92DF92EF92FF921F93F1
+:10118000CF93DF9310922D0281E080932E0282E0B4
+:1011900080932F0283E080933002CDE2D2E084E09E
+:1011A000C82ED12CE12CF12C0E9419101B81A70113
+:1011B00096010E94B910E62FF0E0E35DFD4F8081BB
+:1011C0008B83108381E0C81AD108E108F1082197C8
+:1011D00081E0C816D104E104F10431F71092350220
+:1011E00010922A0210923A0210923602109237029E
+:1011F000109238021092390210922C028FEF8093D5
+:101200000C0110922B0280910B0180930A0160E087
+:101210008DE00E94190182EA90E00E94FD05DF91B5
+:10122000CF911F91FF90EF90DF90CF900C942C07FF
+:101230001F920F920FB60F9211242F933F938F930B
+:101240009F93AF93BF938091590290915A02A091BE
+:101250005B02B0915C023091580223E0230F2D37DE
+:1012600058F50196A11DB11D209358028093590293
+:1012700090935A02A0935B02B0935C0280915D024E
+:1012800090915E02A0915F02B09160020196A11D53
+:10129000B11D80935D0290935E02A0935F02B093B4
+:1012A0006002BF91AF919F918F913F912F910F90CD
+:1012B0000FBE0F901F90189526E8230F0296A11DD0
+:1012C000B11DD2CF1F920F920FB60F9211242F9300
+:1012D0003F934F935F936F937F938F939F93AF93BE
+:1012E000BF93EF93FF938091660290916702A09164
+:1012F0006802B0916902892B8A2B8B2BD1F19091D6
+:101300006102E0916202F09163028081892780830B
+:101310008091660290916702A0916802B091690283
+:10132000181619061A061B069CF480916602909105
+:101330006702A0916802B09169020197A109B10901
+:101340008093660290936702A0936802B09369024B
+:10135000FF91EF91BF91AF919F918F917F916F918D
+:101360005F914F913F912F910F900FBE0F901F9063
+:10137000189580910D010E944004EACF1F920F92B0
+:101380000FB60F9211242F933F934F935F936F9358
+:101390007F938F939F93AF93BF93EF93FF9382E7D6
+:1013A00092E00E94EA04FF91EF91BF91AF919F916B
+:1013B0008F917F916F915F914F913F912F910F90FE
+:1013C0000FBE0F901F9018951F920F920FB60F929D
+:1013D00011242F938F939F93EF93FF93E0918202B9
+:1013E000F09183028081E0918802F091890282FD70
+:1013F0001BC0908180918B028F5F8F7320918C0234
+:10140000821741F0E0918B02F0E0EE58FD4F958F8E
+:1014100080938B02FF91EF919F918F912F910F906D
+:101420000FBE0F901F9018958081F4CFE2E7F2E095
+:101430001382128288EE93E0A0E0B0E0848395836B
+:10144000A683B78389E691E09183808385EC90E061
+:101450009587848784EC90E09787868780EC90E07E
+:10146000918B808B81EC90E0938B828B82EC90E06F
+:10147000958B848B86EC90E0978B868B118E128EE9
+:10148000138E148E69E771E08FE093E00C944B08A3
+:10149000CF93DF93CDB7DEB767970FB6F894DEBF73
+:1014A0000FBECDBF789484B5826084BD84B5816061
+:1014B00084BD85B5826085BD85B5816085BD80911F
+:1014C0006E00816080936E00109281008091810097
+:1014D000826080938100809181008160809381008F
+:1014E000809180008160809380008091B100846051
+:1014F0008093B1008091B00081608093B0008091B2
+:101500007A00846080937A0080917A008260809370
+:101510007A0080917A00816080937A0080917A00CD
+:10152000806880937A001092C100E0918202F0916D
+:10153000830282E08083E0917E02F0917F0210823C
+:10154000E0918002F091810280E1808310928A0212
+:10155000E0918602F091870286E08083E091840228
+:10156000F0918502808180618083E0918402F09116
+:101570008502808188608083E0918402F0918502F9
+:10158000808180688083E0918402F091850280816F
+:101590008F7D808361E089E00E94470161E08DE0FA
+:1015A0000E944701B5E6AB2EB1E0BB2E1FE3E12E52
+:1015B00012E0F12E03E5C02E02E0D02E00E611E08D
+:1015C0009924939462E0D8018D918D010E94470186
+:1015D000F60191926F01D7011D921D921D921D92ED
+:1015E0007D01A016B10671F78EE00E94D6038C0132
+:1015F0008FE00E94D6036C01A5E0CC0CDD1CAA95FF
+:10160000E1F7C026D1260D2C000CEE08FF080E9441
+:10161000E803C616D706E806F90631F06C257D25E5
+:101620008E259F250E9468100E94BB088E01075FCF
+:101630001F4F77247A9482E792E00E94CA04892B94
+:1016400009F420C382E792E00E94A8048A3009F0DE
+:10165000ECC21A8619861C861B861E861D86609122
+:101660000F03709110036115710539F04091130358
+:1016700050911403C8010E942008A984BA84A114BF
+:10168000B10431F0ED84FE846501E114F104B1F49C
+:10169000E984FA84E114F10409F448C0F701819166
+:1016A0007F01882309F442C0082E000C990B0E9488
+:1016B0003B13F70131978083F1CF64014601BFEFFF
+:1016C0008B1A9B0AF6018081082E000C990B0E9450
+:1016D000AD10892B91F7F1E0EF1AF108EA0CFB1C31
+:1016E000D7018C91082E000C990B0E94AD10892B0C
+:1016F00039F0EC14FD0420F0B1E0EB1AF108F0CF62
+:10170000A7014F5F5F4F4C195D095E874D87AC1491
+:10171000BD0420F4B601C5010E944313E985FA8592
+:101720008D859E85E80FF91F1082B2CF6CE771E0BE
+:10173000C8010E94E307882371F00E947E07C80158
+:101740000E94B50750E040E069E771E08FE093E068
+:101750000E94200870CF6AE771E0C8010E94E30789
+:10176000882319F00E94A307EACF61E871E0C8015D
+:101770000E94E307882339F01092350282E091E05D
+:101780000E94FD05DCCF67E871E0C8010E94E30715
+:10179000882319F00E94BB08D2CF6BE871E0CE011C
+:1017A00001960E944B08BE016F5F7F4FC8010E94E7
+:1017B000C807F82ECE0101960E94B507FF2031F12F
+:1017C0002D853E8548E050E0B801CE0101960E948B
+:1017D0005C08CE0101960E94BD076B01CE01019607
+:1017E0000E94B507FAE0CF16D10448F4C0920B016D
+:1017F00080910B0180930A010E942C07A0CF23E661
+:10180000C216D104A9F770920B01F2CF64E971E01E
+:10181000CE0101960E944B08BE016F5F7F4FC80149
+:101820000E94C807F82ECE0101960E94B507FF203E
+:1018300039F12D853E8545E050E0B801CE01019695
+:101840000E945C08CE0101960E94BD076B01CE018B
+:1018500001960E94B507C601805591098D3D9105FD
+:1018600020F4D0920901C09208018CEF90E00E9410
+:10187000590580910801909109010E941C075FCFD2
+:101880006AE971E0CE0101960E944B08BE016F5FCC
+:101890007F4FC8010E94C807F82ECE0101960E9412
+:1018A000B507FF2029F12D853E8544E050E0B801C1
+:1018B000CE0101960E945C08CE0101960E94BD07F0
+:1018C0006B01CE0101960E94B507C601845F91406D
+:1018D0008539914120F4D0920701C092060187EF2B
+:1018E00090E00E9459058091060190910701C5CFB3
+:1018F0006FE971E0CE0101960E944B08BE016F5F57
+:101900007F4FC8010E94C807F82ECE0101960E94A1
+:10191000B507FF2029F12D853E8545E050E0B8014F
+:10192000CE0101960E945C08CE0101960E94BD077F
+:101930006B01CE0101960E94B507C601845F9140FC
+:101940008D349D4120F4D0920501C092040181EFB5
+:1019500090E00E94590580910401909105018DCF7E
+:1019600065EA71E0CE0101960E944B08BE016F5FEF
+:101970007F4FC8010E94C807F82ECE0101960E9431
+:10198000B507FF2009F467C08D859E85079768F02D
+:10199000C984DA8460E270E0C60106960E944C13A6
+:1019A0007C01EC18FD08892B19F4EE24EA94FE2C36
+:1019B000970146E050E0B801CE0101960E945C0814
+:1019C000CE0101960E94BD074B01CE0101960E94F7
+:1019D000B5071E141F04E4F52D853E85A7014F5F52
+:1019E0005F4FB801CE0101960E945C08CE010196BE
+:1019F0000E94BD077B01CE0101960E94B507C4017C
+:101A0000885C9109893D9E4020F490920301809268
+:101A10000201C701885C9109893D9E4020F4F09243
+:101A20000101E09200018AEE90E00E945905609168
+:101A300002017091030190E080E04AE00E940906F3
+:101A400080E20E947405809100019091010115CF00
+:101A5000F12CE12CD4CF6CEA71E0C8010E94E307BD
+:101A6000882359F06091020170910301809108016F
+:101A7000909109010E94C30562CE65EB71E0C80137
+:101A80000E94E307882369F06091000170910101D1
+:101A90008091080190910901880F991F880F991F63
+:101AA000E9CF6FEB71E0C8010E94E307882379F06A
+:101AB000E0900401F09005011092050110920401DC
+:101AC0000E949905F0920501E092040138CE6AEC7B
+:101AD00071E0C8010E94E307882389F182EE90E05B
+:101AE0000E9459055DE2C52E52E0D52E7601D70140
+:101AF000ED917D01F0E0E45AFE4F80810E94740573
+:101B0000E1E3F2E0EE15FF0591F7F12C80E20E948F
+:101B10007405D601ED916D01F0E0EE0FFF1FEC5A58
+:101B2000FE4F80819181009711F00E94EC05F394A3
+:101B30008CE2B4E0FB12EBCF0E94F90500CE61ED20
+:101B400071E0C8010E94E307882309F4F8CD86ED0F
+:101B500090E00E94590560913A0270E090E080E0C8
+:101B60000E944D068CEC90E00E9459056091350270
+:101B700070E090E080E04AE00E9409068DEB90E082
+:101B80000E94590580912A0263E070E0681B710988
+:101B9000072E000C880B990B0E944D06C090360250
+:101BA000D0903702E0903802F09039022FB7F894C5
+:101BB0008091590290915A02A0915B02B0915C020F
+:101BC0002FBFC81AD90AEA0AFB0A86EB90E00E94E6
+:101BD000590520E030E0A9011C141D041E041F0457
+:101BE00044F4C701B60128EE33E040E050E00E9423
+:101BF000B910CA01B9010E944D068FEA90E00E9417
+:101C00005905609108017091090190E080E04AE077
+:101C10000E94090688EA90E00E94590580912C02F2
+:101C200090E001960E947706E7CD8D3009F403CD50
+:101C3000E0901303F0901403E0E2EE16F10408F0D4
+:101C4000FACC89831A82FFEFEF1AFF0AB7018FE0FF
+:101C500093E00E94F807882309F4EDCC20910F034C
+:101C6000309110038091130390911403BE016F5FB4
+:101C70007F4F820F931F0E946013F0921403E09233
+:101C80001303D9CC8FB7F8948090590290905A02E0
+:101C9000A0905B02B0905C028FBF33E5632E32E010
+:101CA000732E2FE332E0388B2F8740E651E05B8BB9
+:101CB0004A8BF12CE12CE98AAA89BB892D91BB8B37
+:101CC000AA8B30E0F901E05CFE4F8491F901EC5AF7
+:101CD000FE4FC490F901EE58FE4FD490DD2009F478
+:101CE00076C081110E94F000ED2DF0E0EE0FFF1F95
+:101CF000E45FFE4FA591B491EC91CE2231E020E05B
+:101D000009F430E0832F922F282F2170F3013081C6
+:101D1000231709F43EC0AF85B8892D903D904D90B2
+:101D20005C901397B501A401421953096409750920
+:101D30004F3151056105710560F18D929D92AD9213
+:101D4000BC9213972083B989B43009F404C1892B5C
+:101D500001F580913A0281111CC02FB7F89480914F
+:101D6000590290915A02A0915B02B0915C022FBF80
+:101D700040913602509137026091380270913902D9
+:101D800084179507A607B70728F58FE291E00E9410
+:101D9000FD053FEFE31AF30A4F8558894C5F5F4F0B
+:101DA000588B4F875FEF651A750A65E0E616F104F8
+:101DB00009F081CF80E090E0892B09F43ACC0E94B1
+:101DC000D604882309F435CC0E94000032CC90E080
+:101DD00080E09ACFE0913502DD24D394DE0ED092DC
+:101DE0003502F0E0EF5CFD4F2988208288E291E027
+:101DF0000E945905F701E45AFE4F80810E94740544
+:101E000080E20E9474056D2D70E090E080E04AE071
+:101E10000E9409060E94F9056EEE72E088E290E0E9
+:101E20000E94C30580913502843008F4B2CFE1E30B
+:101E3000F2E0ADE2B2E081E021919D91291380E0D2
+:101E400095E3492E92E0592E4E165F06A9F710929F
+:101E5000350210922C0255245A9450920C01109283
+:101E60002B02882361F121E020933A0261E08DE0AA
+:101E70000E94190186E191E00E94FD0588E0E8E1F9
+:101E8000F1E0DE01119601900D928A95E1F7AE0125
+:101E90004F5F5F4F6A014CE850E060E070E0D601B0
+:101EA0008D919D916D010E9478016AEA70E080E059
+:101EB00090E00E940D040C151D0569F76ACFD090C3
+:101EC0002A02D394D0922A02B2E0BD1568F510928E
+:101ED0002A022FB7F8948091590290915A02A0914A
+:101EE0005B02B0915C022FBF805D9A48AF4FBF4F3D
+:101EF0008093360290933702A0933802B093390250
+:101F000082E291E00E9459054AE06EE170E080E0D3
+:101F100090E00E9409060E94F90568EC70E084EFE9
+:101F200091E00E94C30535CF8BE191E00E945905F5
+:101F300083E090E08D1991090E947706EECF8092A0
+:101F40003B0290923C02A0923D02B0923E0221CF11
+:101F50000E947E071ECF892B91F380913A02811156
+:101F600018CF80913B0290913C02A0913D02B0912C
+:101F70003E0214012501281A390A4A0A5B0AD201D5
+:101F8000C101883E9340A105B10510F30E94A3074B
+:101F900000CF8FE093E00C94B5078F929F92AF92A1
+:101FA000BF92CF92DF92EF92FF92CF93DF93EC013B
+:101FB000688179818A819B8161157105810591050F
+:101FC00021F464E279ED8BE597E02DE133EF41E018
+:101FD00050E00E94B91049015A019B01AC01A7EAE7
+:101FE000B1E40E94D8106B017C01ACEEB4EFA50106
+:101FF00094010E94E610C60ED71EE81EF91EF7FED9
+:1020000006C081E0C81AD108E10880E8F80AC88251
+:10201000D982EA82FB82C701B6019F77DF91CF9117
+:10202000FF90EF90DF90CF90BF90AF909F908F90F8
+:1020300008958F929F92AF92BF92CF92DF92EF92CC
+:10204000FF9260910E0170910F01809110019091AB
+:102050001101611571058105910521F464E279EDA5
+:102060008BE597E02DE133EF41E050E00E94B9109D
+:1020700049015A019B01AC01A7EAB1E40E94D810C2
+:102080006B017C01ACEEB4EFA50194010E94E61057
+:10209000C60ED71EE81EF91EF7FE06C081E0C81A5C
+:1020A000D108E10880E8F80AC0920E01D0920F0131
+:1020B000E0921001F0921101C701B6019F77FF90E5
+:1020C000EF90DF90CF90BF90AF909F908F9008954A
+:1020D00060930E0170930F01809310019093110192
+:1020E00008951F93FC0199278827BC01E89411915A
+:1020F0001032E9F3193010F01E30C8F31B3251F0E2
+:102100001D3249F4689406C00E949810610F711D39
+:10211000811D911D119110531A30B0F33EF490952A
+:102120008095709561957F4F8F4F9F4F1F910895B8
+:10213000592F482F372F262F660F771F881F991F7B
+:10214000660F771F881F991F620F731F841F951FCB
+:10215000660F771F881F991F089591110C94B61070
+:10216000803219F089508550C8F70895992788273B
+:102170000895052E97FB1EF400940E94D01057FD81
+:1021800007D00E94221107FC03D04EF40C94D0100B
+:1021900050954095309521953F4F4F4F5F4F089593
+:1021A00090958095709561957F4F8F4F9F4F0895C3
+:1021B0000E944411A59F900DB49F900DA49F800D87
+:1021C000911D11240895B7FF0C94D8100E94D810C7
+:1021D000821B930B08952F923F924F925F926F92C2
+:1021E0007F928F929F92AF92BF92CF92DF92EF92A7
+:1021F000FF920F931F93CF93DF93CDB7DEB7CA1B28
+:10220000DB0B0FB6F894DEBF0FBECDBF09942A8852
+:10221000398848885F846E847D848C849B84AA84FA
+:10222000B984C884DF80EE80FD800C811B81AA8187
+:10223000B981CE0FD11D0FB6F894DEBF0FBECDBF52
+:10224000ED010895A1E21A2EAA1BBB1BFD010DC0D2
+:10225000AA1FBB1FEE1FFF1FA217B307E407F50756
+:1022600020F0A21BB30BE40BF50B661F771F881F32
+:10227000991F1A9469F760957095809590959B01C8
+:10228000AC01BD01CF010895A29FB001B39FC00171
+:10229000A39F700D811D1124911DB29F700D811D92
+:1022A0001124911D0895EE0FFF1F0590F491E02D6C
+:1022B00009940F931F93CF93DF938230910510F40D
+:1022C00082E090E0E0911703F091180330E020E005
+:1022D000B0E0A0E0309799F42115310509F44AC027
+:1022E000281B390B24303105D8F58A819B81611573
+:1022F000710589F1FB0193838283FE0111C0408146
+:1023000051810281138148175907E0F04817590796
+:1023100099F4109761F012960C93129713961C93F0
+:102320003296CF01DF91CF911F910F9108950093C5
+:10233000170310931803F4CF2115310551F04217FC
+:10234000530738F0A901DB019A01BD01DF01F80153
+:10235000C1CFEF01F9CF9093180380931703CDCF2E
+:10236000FE01E20FF31F81939193225031093983CB
+:102370002883D7CF2091150330911603232B41F4E6
+:102380002091140130911501309316032093150309
+:1023900020911201309113012115310541F42DB71F
+:1023A0003EB74091160150911701241B350BE09167
+:1023B0001503F0911603E217F307A0F42E1B3F0B51
+:1023C0002817390778F0AC014E5F5F4F24173507A7
+:1023D00048F04E0F5F1F50931603409315038193EF
+:1023E00091939FCFF0E0E0E09CCFCF93DF930097F5
+:1023F000E9F0FC01329713821282A0911703B09189
+:102400001803ED0130E020E01097A1F42081318124
+:10241000820F931F20911503309116032817390757
+:1024200009F061C0F0931603E0931503DF91CF919B
+:102430000895EA01CE17DF07E8F54A815B819E0126
+:1024400041155105B1F7E901FB83EA83499159919F
+:10245000C40FD51FEC17FD0761F4808191810296AE
+:10246000840F951FE90199838883828193819B83DF
+:102470008A83F0E0E0E012968D919C91139700978B
+:10248000B9F52D913C911197CD010296820F931FC2
+:1024900020911503309116032817390739F6309724
+:1024A00051F51092180310921703B0931603A093DE
+:1024B0001503BCCFD383C28340815181840F951F04
+:1024C000C817D90761F44E5F5F4F88819981480F23
+:1024D000591F518340838A819B8193838283211575
+:1024E000310509F0B0CFF0931803E09317039ECFA6
+:1024F000FD01DC01C0CF13821282D7CFB0E0A0E093
+:10250000E4E8F2E10C94ED108C01009751F4CB015A
+:102510000E9459118C01C801CDB7DEB7E0E10C94DF
+:102520000911FC01E60FF71F9C0122503109E21747
+:10253000F30708F49DC0D901CD91DC911197C6171E
+:10254000D70798F0C530D10530F3CE010497861730
+:10255000970708F3C61BD70B2297C193D1936D93AE
+:102560007C93CF010E94F511D6CF5B01AC1ABD0A56
+:102570004C018C0E9D1EA0911703B0911803512C95
+:10258000412CF12CE12C109731F58091150390919D
+:1025900016038815990509F05CC04616570608F021
+:1025A00058C08091120190911301009741F48DB7AA
+:1025B0009EB74091160150911701841B950BE817A7
+:1025C000F90708F055C0F0931603E0931503F901DD
+:1025D00071836083A0CF8D919C91119712966C901E
+:1025E000129713967C901397A815B90559F56C01AD
+:1025F00042E0C40ED11CCA14DB0420F1AC014A191C
+:102600005B09DA011296159780F06282738251831A
+:102610004083D9016D937C93E114F10471F0D701EB
+:102620001396FC93EE93129776CF22968C0F9D1FF4
+:10263000F90191838083F301EFCFF0931803E093C6
+:10264000170369CF4816590608F42C017D01D30100
+:102650009ACFCB010E9459117C01009749F0AE013D
+:10266000B8010E944313C8010E94F511870153CF9E
+:1026700010E000E050CF9111089581568A5108F47E
+:10268000805285580895FB01DC0102C001900D9233
+:1026900041505040D8F70895FC018191861721F0F0
+:1026A0008823D9F7992708953197CF010895FB0121
+:1026B000DC018D91019080190110D9F3990B0895D7
+:1026C000FB01DC0101900D920020E1F70895FB0170
+:1026D000DC014150504030F08D910190801919F487
+:1026E0000020B9F7881B990B089510E0C5ECD0E0E5
+:1026F00004C0FE010E9453112196C63CD107C9F7C0
+:04270000F894FFCF7B
+:102704008A020807B80BD007B4000303FFFF0100D7
+:1027140000000000190380000B0293021003170449
+:10272400FD01D801DD011002F901E201F701E70121
+:102734001102EC01FC01F101EE01F801ED01F601D9
+:10274400FB01DE01D901EF01060200020B020502C2
+:102754000A020F02140218021D02230252425759A0
+:102764000203040506000000000C056C04990479BA
+:1027740005CA04A804BC040D0A005245504C415932
+:1027840000434C454152004E4557005245504C4180
+:1027940059532000554E49542000474150200057BA
+:1027A40041495420005049544348200044454D4F6A
+:1027B40020444F540044454D4F2044415348004465
+:1027C400454D4F20535441525400414E53574552A6
+:1027D40000535441545553002D2E2E2E002D2E2DD2
+:1027E4002E002E2E2D2E002E2E2E2E002E2D2D2D93
+:1027F400002E2D2E2E002E2D2D2E002D2D2E2D00B3
+:102804002E2E2E2D002D2E2E2D002D2E2D2D002D75
+:102814002D2E2E0052454400424C55450057484940
+:0A28240054450059454C4C4F570035
 :00000001FF/*HEX*/`;
 function parseHex(t){ const mem=new Map(); let base=0,max=0;
   for(const raw of t.split(/\r?\n/)){ const l=raw.trim(); if(!l.startsWith(':'))continue;
@@ -963,29 +1015,32 @@ async function installCode(){
 /* ---------- practice mode: same protocol, simulated in the browser ---------- */
 function makeSim(){
   const W=['RED','BLUE','WHITE','YELLOW'], L='RBWY';
-  let seq=[],entry=[],wrong=0,open=false,lockUntil=0,unit=180,ac=null,next=0,last=-1;
+  let seq=[],entry=[],wrong=0,open=false,lockUntil=0,unit=180,ac=null,next=0,last=-1,rmax=REPLAYS,rleft=REPLAYS,heardW=new Set();
+  const reps=()=>emit('REPLAYS '+(rmax===99?'- -':rleft+' '+rmax));
+  function may(i){ if(!heardW.has(i)){heardW.add(i);return true;} if(rmax===99)return true; if(!rleft){emit('NOREPLAY');beep(150,200);return false;} rleft--; reps(); return true; }
   const emit=l=>setTimeout(()=>onLine(l),0);
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   async function beep(ms,hz=750){ ac=ac||new AudioContext(); const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=hz;o.type='square';g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();lampOn(true);await sleep(ms);o.stop();lampOn(false); }
-  function fresh(){ do{ seq=Array.from({length:SEQ_LEN},()=>Math.floor(Math.random()*4)); }
-    while(new Set(seq).size<4||seq.some((c,i)=>i>1&&c===seq[i-1]&&c===seq[i-2]));
-    entry=[];wrong=0;open=false;lockUntil=0;next=0;last=-1;emit('READY'); }
+  function fresh(){
+    seq=[0,1,2,3].sort(()=>Math.random()-.5);
+    entry=[];wrong=0;open=false;lockUntil=0;next=0;last=-1;heardW=new Set();rleft=rmax;emit('READY');reps(); }
   async function word(i){ if(playing||open)return; last=i; emit('PLAYING '+(i+1)); await sleep(50);
-    if(i===0){ lampOn(true); demoTone(480,0,true); await sleep(480); lampOn(false); await sleep(P.wait); }
+    lampOn(true); demoTone(480,0,true); await sleep(480); lampOn(false); await sleep(P.wait);
     const w=W[seq[i]]; for(let j=0;j<w.length;j++){ for(const s of MORSE[w[j]]){ emit('SYM '+s); await (s==='.'?beep(unit,P.dot):beep(unit*4,P.dash)); await sleep(unit);} emit('SYM /'); if(j<w.length-1)await sleep(P.gap);}
     emit('DONE '+(i+1)); }
-  function play(){ if(playing||open)return; if(next===0&&entry.length){entry=[];emit('PRESS - 0');} const i=next; next=(next+1)%SEQ_LEN; word(i); }
-  function replay(){ if(last<0)play(); else word(last); }
+  function play(){ if(playing||open)return; if(!may(next))return; if(next===0&&entry.length){entry=[];emit('PRESS - 0');} const i=next; next=(next+1)%SEQ_LEN; word(i); }
+  function replay(){ if(playing||open)return; if(last<0)play(); else if(may(last))word(last); }
   function press(c){ if(open)return; if(Date.now()<lockUntil){emit('LOCKED');return;}
     entry.push(c); emit('PRESS '+L[c]+' '+entry.length); beep(40,900);
     if(entry.length<SEQ_LEN)return;
-    const ok=entry.every((v,i)=>v===seq[i]); entry=[]; next=0; last=-1;
+    const ok=entry.every((v,i)=>v===seq[i]); entry=[]; next=0; last=-1; heardW=new Set();
     if(ok){open=true;emit('OPEN');[523,659,784,1047].forEach((h,i)=>setTimeout(()=>beep(140,h),i*170));return;}
     wrong++; if(wrong>=3){wrong=0;lockUntil=Date.now()+30000;emit('LOCK 30');}else emit('WRONG '+(3-wrong));
     beep(500,200); }
   fresh();
   return {send(c){ log('→ '+c); const [k,v]=c.split(' ');
-      if(k==='PLAY')play(); else if(k==='REPLAY')replay(); else if(k==='NEW')fresh(); else if(k==='CLEAR'){entry=[];emit('PRESS - 0');} else if(k==='ANSWER'){emit('ANSWER '+seq.map(c=>L[c]).join(''));}
+      if(k==='PLAY')play(); else if(k==='REPLAY')replay(); else if(k==='NEW')fresh(); else if(k==='CLEAR'){entry=[];emit('PRESS - 0');} else if(k==='ANSWER'){emit('ANSWER '+seq.map(c=>L[c]).join('')+' '+seq.map(w=>W[w]).join(','));}
+      else if(k==='REPLAYS'){ rmax=+v; rleft=rmax; reps(); }
       else if(k==='UNIT'){ if(+v>=80&&+v<=300)unit=+v; emit('UNIT '+unit);} },
     press};
 }
@@ -1004,6 +1059,9 @@ $('flash').onclick=installCode;
 $('practice').onclick=startPractice;
 $('play').onclick=()=>dev&&dev.send('PLAY');
 $('again').onclick=()=>dev&&dev.send('REPLAY');
+$('reset').onclick=()=>{ if(!dev){ msg('Connect the lock first'); return; }
+  if(playing){ msg('Wait for the word to finish, then reset.'); return; }
+  if(confirm('Reset the lock? New colour order, 3 tries and 3 hear-agains again.')){ clearInterval(lockT); dev.send('NEW'); } };
 // connected: the sound comes from the buzzer itself; otherwise from the laptop
 const demo=(cmd,ms,hz,sw)=>{ if(conn&&dev&&!playing) dev.send('DEMO '+cmd); else if(!conn) demoTone(ms,hz,sw); };
 $('hearDot').onclick=()=>demo('DOT',UNIT(),P.dot);
@@ -1015,6 +1073,7 @@ for(const [id,k] of [['pDot','dot'],['pDash','dash'],['pGap','gap'],['pWait','wa
 }
 showPitch();
 $('help').onchange=e=>setHelp(+e.target.value);
+drawColours();
 drawTape(); setHelp(help);
 $('gear').onclick=()=>{ if($('keeper').classList.contains('show')){$('keeper').classList.remove('show');return;} $('pin').value='';$('dlg').classList.add('show');$('pin').focus(); };
 $('pinOk').onclick=()=>{ if($('pin').value==='1111'){$('keeper').classList.add('show');$('clue').value=uns(clue);} $('dlg').classList.remove('show'); };

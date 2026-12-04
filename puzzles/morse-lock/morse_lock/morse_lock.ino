@@ -1,9 +1,12 @@
 // STEMQUEST Round 3 · Mirza's Morse Lock
 // One Arduino (Uno/Nano), one buzzer, 5 push buttons.
-// The buzzer plays a sequence of 6 colours as Morse code (full words), one word per press of black.
+// The buzzer plays 4 colour words (each colour once, random order) in Morse, one word per press of black.
 // Dots are short HIGH beeps, dashes are long LOW beeps (4 dots long), so they are easy to tell apart.
-// Word 1 is preceded by a rising "whoop" (the start marker), so teams can find their place.
-// The team presses the colours in the same order. Checked only after all 6 presses.
+// Every word (also when heard again) starts with a rising "whoop", so teams know a word is starting.
+// The team presses the colours in the same order. Checked only after all 4 presses.
+//
+// Replays: the first time each word plays is free; every repeat (hold black, or going round
+// past word 4 again) uses one replay. 3 per team (same for everyone).
 //
 // Wiring (every button: one leg to the pin, other leg to GND; internal pull-ups are used)
 //   Red button    -> D2
@@ -16,19 +19,20 @@
 //   Built-in LED D13 flashes with every beep and stays lit when the lock opens.
 //
 // Serial, 115200 baud, one command per line (sent by the laptop page):
-//   PLAY      play the next word (after word 6 it goes back to word 1)
+//   PLAY      play the next word (after word 4 it goes back to word 1)
 //   REPLAY    play the last word again
 //   CLEAR     forget the presses entered so far
-//   NEW       new random sequence, reset attempts (Keeper, between teams)
+//   NEW       new random sequence, reset attempts and replays (Keeper, between teams)
+//   REPLAYS n replay budget 0..9, 99 = unlimited (resets the budget now); default 3
 //   UNIT n    dot length in ms (80..300), default 180
 //   GAP n     silence between letters in ms (500..5000), default 2000
 //   WAIT n    silence after the start whoop in ms (500..8000), default 3000
 //   PITCH d D dot and dash pitch in Hz (200..4000), e.g. PITCH 1800 650
 //   DEMO DOT | DEMO DASH | DEMO START   play one sound on the buzzer (the page's "try the sounds")
 //   STATUS    report state
-//   ANSWER    Keeper only: the colour sequence, e.g. ANSWER RBWYRY (sent only when asked)
-// Replies: READY, PLAYING <word 1..6>, SYM <.|-|/> (each dot, dash, end of letter), DONE <word>, PRESS <R|B|W|Y> <count>, WRONG <attemptsLeft>,
-//          LOCK <seconds>, LOCKED, OPEN, UNIT <n>, STATE ...
+//   ANSWER    Keeper only: buttons and words, e.g. ANSWER RYWB RED,YELLOW,WHITE,BLUE
+// Replies: READY, PLAYING <word 1..4>, SYM <.|-|/> (each dot, dash, end of letter), DONE <word>, PRESS <R|B|W|Y> <count>, WRONG <attemptsLeft>,
+//          LOCK <seconds>, LOCKED, OPEN, UNIT <n>, REPLAYS <left|-> <max|->, NOREPLAY, STATE ...
 // The answer is sent only on the ANSWER command (Keeper panel); never during play.
 
 #define PASSIVE_BUZZER 1   // 1 = passive buzzer (uses tone), 0 = active buzzer (on/off)
@@ -36,7 +40,7 @@
 #define DOT_HZ 1800        // dots: short and high (change live with PITCH)
 #define DASH_HZ 650        // dashes: long and low
 #define DASH_UNITS 4       // standard Morse is 3; 4 makes dashes clearly longer
-#define SEQ_LEN 6
+#define SEQ_LEN 4
 #define MAX_WRONG 3
 #define LOCK_MS 30000UL
 #define HOLD_MS 1000UL      // hold black this long to replay the same word
@@ -47,8 +51,10 @@ const char *WORD[4] = {"RED", "BLUE", "WHITE", "YELLOW"};
 const char LETTER[4] = {'R', 'B', 'W', 'Y'};
 
 uint16_t unitMs = 180, dotHz = DOT_HZ, dashHz = DASH_HZ;
-uint16_t gapMs = 2000;
-uint16_t afterStartMs = 3000;     // silence after the start whoop, before the first dot/dash           // silence between letters: long, so letters never blur together
+uint16_t gapMs = 2000;            // silence between letters: long, so letters never blur together
+uint16_t afterStartMs = 3000;     // silence after the start whoop, before the first dot/dash
+uint8_t replaysMax = 3, replaysLeft = 3;   // 255 = unlimited
+uint8_t heard = 0;                // bit i set = word i already played this attempt
 uint8_t seq[SEQ_LEN], entry[SEQ_LEN], entered = 0, wrong = 0;
 uint8_t nextWord = 0;            // index of the word the next black press plays
 int8_t lastWord = -1;            // the word played last (for replay)
@@ -59,15 +65,10 @@ bool lastState[5];
 unsigned long lastChange[5];
 String line;
 
-const char *morse(char c) {
-  switch (c) {
-    case 'B': return "-...";  case 'D': return "-..";  case 'E': return ".";
-    case 'H': return "....";  case 'I': return "..";   case 'L': return ".-..";
-    case 'O': return "---";   case 'R': return ".-.";  case 'T': return "-";
-    case 'U': return "..-";   case 'W': return ".--";  case 'Y': return "-.--";
-  }
-  return "";
-}
+const char *const MORSE_AZ[26] = {
+  ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--",
+  "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."};
+const char *morse(char c) { return (c >= 'A' && c <= 'Z') ? MORSE_AZ[c - 'A'] : ""; }
 
 void beepHz(uint16_t ms, uint16_t hz) {
 #if PASSIVE_BUZZER
@@ -95,7 +96,7 @@ void startMarker() {                         // rising whoop: unlike any dot or 
 void playWord(uint8_t i) {
   lastWord = i;
   Serial.print(F("PLAYING ")); Serial.println(i + 1);
-  if (i == 0) startMarker();
+  startMarker();                             // whoop before every word
   const char *w = WORD[seq[i]];
   for (uint8_t j = 0; w[j]; j++) {
     const char *m = morse(w[j]);
@@ -110,8 +111,24 @@ void playWord(uint8_t i) {
   Serial.print(F("DONE ")); Serial.println(i + 1);
 }
 
+void reportReplays() {
+  Serial.print(F("REPLAYS "));
+  if (replaysMax == 255) Serial.println(F("- -"));
+  else { Serial.print(replaysLeft); Serial.print(' '); Serial.println(replaysMax); }
+}
+
+// A word's first play is free; hearing it again costs one replay.
+bool mayPlay(uint8_t i) {
+  if (!(heard & (1 << i))) { heard |= 1 << i; return true; }
+  if (replaysMax == 255) return true;
+  if (replaysLeft == 0) { Serial.println(F("NOREPLAY")); beepHz(150, 200); return false; }
+  replaysLeft--; reportReplays();
+  return true;
+}
+
 void playNext() {
   if (opened) return;
+  if (!mayPlay(nextWord)) return;
   if (nextWord == 0 && entered) { entered = 0; Serial.println(F("PRESS - 0")); }   // a new round of listening
   playWord(nextWord);
   nextWord = (nextWord + 1) % SEQ_LEN;
@@ -119,23 +136,18 @@ void playNext() {
 
 void replayWord() {
   if (opened) return;
-  if (lastWord < 0) playNext(); else playWord(lastWord);
+  if (lastWord < 0) { playNext(); return; }
+  if (mayPlay(lastWord)) playWord(lastWord);
 }
 
 void newSequence() {
-  bool ok = false;
-  while (!ok) {                                // every colour at least once, no colour 3 times in a row
-    uint8_t seen = 0; ok = true;
-    for (uint8_t i = 0; i < SEQ_LEN; i++) {
-      seq[i] = random(4);
-      seen |= 1 << seq[i];
-      if (i >= 2 && seq[i] == seq[i - 1] && seq[i] == seq[i - 2]) ok = false;
-    }
-    if (seen != 0x0F) ok = false;
-  }
+  for (uint8_t i = 0; i < SEQ_LEN; i++) seq[i] = i;          // each colour exactly once, shuffled
+  for (uint8_t i = SEQ_LEN - 1; i > 0; i--) { uint8_t j = random(i + 1), t = seq[i]; seq[i] = seq[j]; seq[j] = t; }
   entered = 0; wrong = 0; opened = false; lockUntil = 0; nextWord = 0; lastWord = -1;
+  heard = 0; replaysLeft = replaysMax;
   digitalWrite(LED, LOW);
   Serial.println(F("READY"));
+  reportReplays();
 }
 
 void openLock() {
@@ -162,6 +174,7 @@ void colourPressed(uint8_t c) {
   bool right = true;
   for (uint8_t i = 0; i < SEQ_LEN; i++) if (entry[i] != seq[i]) right = false;
   entered = 0; nextWord = 0; lastWord = -1;     // after any attempt, listening starts again at word 1
+  heard = 0;                                   // ...and each word's next play is free again (replays are not refilled)
   if (right) { openLock(); return; }
   wrong++;
   if (wrong >= MAX_WRONG) {
@@ -179,6 +192,12 @@ void handleCommand(String c) {
   else if (c == "REPLAY") replayWord();
   else if (c == "CLEAR") { entered = 0; Serial.println(F("PRESS - 0")); }
   else if (c == "NEW") newSequence();
+  else if (c.startsWith("REPLAYS ")) {
+    int r = c.substring(8).toInt();
+    if (r >= 0 && r <= 9) replaysMax = r; else if (r == 99) replaysMax = 255;
+    replaysLeft = replaysMax;
+    reportReplays();
+  }
   else if (c.startsWith("UNIT ")) {
     int u = c.substring(5).toInt();
     if (u >= 80 && u <= 300) unitMs = u;
@@ -207,6 +226,7 @@ void handleCommand(String c) {
   else if (c == "ANSWER") {
     Serial.print(F("ANSWER "));
     for (uint8_t i = 0; i < SEQ_LEN; i++) Serial.print(LETTER[seq[i]]);
+    for (uint8_t i = 0; i < SEQ_LEN; i++) { Serial.print(i ? ',' : ' '); Serial.print(WORD[seq[i]]); }
     Serial.println();
   }
   else if (c == "STATUS") {
@@ -217,6 +237,7 @@ void handleCommand(String c) {
     Serial.print(F(" lock=")); Serial.print(l > 0 ? l / 1000 : 0);
     Serial.print(F(" unit=")); Serial.print(unitMs);
     Serial.print(F(" word=")); Serial.println(nextWord + 1);
+    reportReplays();
   }
 }
 
