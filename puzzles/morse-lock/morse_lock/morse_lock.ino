@@ -18,9 +18,10 @@
 //   NEW       new random sequence, reset attempts (Keeper, between teams)
 //   UNIT n    dot length in ms (80..300), default 150
 //   STATUS    report state
+//   ANSWER    Keeper only: the colour sequence, e.g. ANSWER RBWYRY (sent only when asked)
 // Replies: READY, PLAYING, DONE, PRESS <R|B|W|Y> <count>, WRONG <attemptsLeft>,
 //          LOCK <seconds>, LOCKED, OPEN, UNIT <n>, STATE ...
-// The answer is never sent over serial.
+// The answer is sent only on the ANSWER command (Keeper panel); never during play.
 
 #define PASSIVE_BUZZER 1   // 1 = passive buzzer (uses tone), 0 = active buzzer (on/off)
 #define TONE_HZ 750
@@ -139,6 +140,11 @@ void handleCommand(String c) {
     int u = c.substring(5).toInt();
     if (u >= 80 && u <= 300) unitMs = u;
     Serial.print(F("UNIT ")); Serial.println(unitMs);
+  }
+  else if (c == "ANSWER") {
+    Serial.print(F("ANSWER "));
+    for (uint8_t i = 0; i < SEQ_LEN; i++) Serial.print(LETTER[seq[i]]);
+    Serial.println();
   }
   else if (c == "STATUS") {
     Serial.print(F("STATE open=")); Serial.print(opened);
