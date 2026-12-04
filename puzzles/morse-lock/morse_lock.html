@@ -190,7 +190,10 @@ async function openNormal(port){
 }
 async function connectSerial(){
   if(!('serial' in navigator)){ msg('Use Chrome or Edge for the device'); return; }
-  try{ await openNormal(await navigator.serial.requestPort()); }catch(e){ msg('Not connected'); }
+  try{ await openNormal(await navigator.serial.requestPort()); }
+  catch(e){ msg(e.name==='NotFoundError'?'No port chosen. Click Connect and pick the CH340 / Arduino port.'
+    :e.name==='NetworkError'||/open/i.test(e.message)?'Port busy: close other tabs with this page, the Arduino IDE Serial Monitor, then unplug and replug the USB.'
+    :'Not connected: '+e.message); log('connect error: '+e.name+' '+e.message); }
 }
 
 /* ---------- install the lock code on the Arduino (STK500, same as the Arduino IDE) ---------- */
@@ -789,7 +792,7 @@ async function installCode(){
     if(!done) throw Error('board did not answer. Check the cable, close the Arduino IDE, try again');
     fl('✔ Installed. Connecting…',1); await sleep(400);
     await openNormal(port); fl('✔ Installed and connected',1);
-  }catch(e){ fl('✖ '+(e.name==='NotFoundError'?'No port chosen':e.message)); }
+  }catch(e){ fl('✖ '+(e.name==='NotFoundError'?'No port chosen':e.name==='NetworkError'||/open/i.test(e.message)?'Port busy: close other tabs / Serial Monitor, replug the USB, try again':e.message)); }
   btn.disabled=false;
 }
 
