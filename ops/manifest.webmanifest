@@ -1,0 +1,3 @@
+{ "name": "STEMQUEST Live", "short_name": "SQ Live", "start_url": "./", "display": "standalone",
+  "background_color": "#120c0e", "theme_color": "#120c0e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

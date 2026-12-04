@@ -63,6 +63,13 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
 .story-ov p.sig{font-style:italic;color:#a8969a;text-align:right;font-size:20px}
 .story-ov .go{justify-self:center;margin-top:12px;font:700 20px system-ui;padding:14px 34px;border-radius:14px;border:0;background:var(--acc);color:#fff;cursor:pointer;letter-spacing:.08em;visibility:hidden}
 .script{background:#0004;border-left:4px solid var(--acc);border-radius:6px;padding:8px 12px;font-style:italic}
+.live{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.live .lr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.live input,.live select{background:#0004;border:1px solid var(--line);color:var(--ink);padding:8px 10px;border-radius:8px;font:15px system-ui;min-width:0}
+.live input#rUrl{flex:1 1 240px}
+.live [data-rteam]{border:2px solid transparent;border-radius:8px;padding:7px 14px;font:700 15px system-ui;color:#fff;cursor:pointer;opacity:.5}
+.live [data-rteam].on{opacity:1;border-color:#fff}
+.live #rStat{color:var(--dim);font-size:14px}
 .dlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:10}
 .dlg.show{display:grid}
 .dlg div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px;text-align:center}
@@ -97,6 +104,13 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
     <div class="row"><label>Clue shown on success <input type="text" id="clue"></label><button id="saveClue">Save</button></div>
     <div class="script">Say when the team enters: “Mirza left this lock on his workbench. I only guard it. If you ask, I can read you his two notes, nothing more.”</div>
     <div class="script">When it opens: show the code screen, hand over the notebook page, message the Archivist “[Colour] lock open”.</div>
+<div class="live">
+      <h3>Live board (optional)</h3>
+      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="Volunteer PIN" style="width:130px"><select id="rRoom"><option value="IC">Innovation Centre</option><option value="LIB">Library</option><option value="DL">Digital Lab</option><option value="AL">Analog Lab</option></select><button id="rSave">Save</button></div>
+      <div class="lr">Team in the room now:
+        <button data-rteam="Blue" style="background:#2f6fd6">Blue</button><button data-rteam="Yellow" style="background:#c99a0e">Yellow</button><button data-rteam="Red" style="background:#d23a3a">Red</button><button data-rteam="Green" style="background:#2e9b5b">Green</button>
+        <span id="rStat"></span></div>
+    </div>
     <h3>Install code on Arduino</h3>
     <div class="row"><button id="flash">⬆ Install lock code (USB)</button><span id="flMsg" style="color:var(--dim)">Uno or Nano · close the Arduino IDE first</span></div>
     <div class="bar"><i id="barI"></i></div>
@@ -104,7 +118,7 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
   </section>
 </main>
 
-<div class="win" id="win"><div><h2>LOCK OPEN</h2><p style="font:italic 24px Georgia,serif;color:#e3f4ea">This lock now vouches for your team.</p><div class="code" id="code"></div><p>The serial number of the first HELIX, stamped where only a listener would find it.<br>Write it down.</p><p style="color:#7be0a2;font-weight:700">Show this screen to the Keeper.</p></div></div>
+<div class="win" id="win"><div><h2>LOCK OPEN</h2><p style="font:italic 24px Georgia,serif;color:#e3f4ea">This lock now vouches for your team.</p><div class="code" id="code"></div><p>The serial number of the first HELIX, stamped where only a listener would find it.<br>Write it down.</p><p style="color:#7be0a2;font-weight:700">Show this screen to the Keeper.</p><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div></div>
 <div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock on Mirza’s workbench</div><p>I never trusted screens. Screens can be copied.</p><p>So this lock does not show. It <b>speaks</b>, in dots and dashes, the way I learnt on my father’s radio.</p><p>It will name six colours. Only someone who truly listens will hear them in order.</p><p>Get it right, and this lock will vouch for you. Get it wrong too often, and SHIELD grows suspicious.</p><p class="sig">— R.M.</p><p class="do">▶ Listen &nbsp;·&nbsp; ✎ decode with the chart &nbsp;·&nbsp; ● press the colours in order</p><button class="go" id="begin">I’m listening</button></div></div>
 
 <div class="dlg" id="dlg"><div><b>Keeper code</b><input id="pin" type="password" inputmode="numeric" maxlength="4"><button class="big alt" id="pinOk">Unlock</button></div></div>
@@ -142,7 +156,7 @@ function onLine(line){
   else if(cmd==='WRONG'){ left=+a;drawTries();bad('Wrong order. The lock remembers.'); }
   else if(cmd==='LOCK'){ left=0;drawTries();bad('');countdown(+a); }
   else if(cmd==='LOCKED'){ msg('SHIELD is suspicious. Wait.'); }
-  else if(cmd==='OPEN'){ lamp.className='lamp ok';lamp.textContent='🔓';$('code').textContent=uns(clue);$('win').classList.add('show'); }
+  else if(cmd==='OPEN'){ lamp.className='lamp ok';lamp.textContent='🔓';$('code').textContent=uns(clue);$('win').classList.add('show'); if(conn){const r=rpSolved(); if(r)$('rptLine').textContent=r;} }
   else if(cmd==='STATE'){ if(/open=1/.test(line))onLine('OPEN'); else{ const m=line.match(/attemptsLeft=(\d)/); if(m){left=+m[1];drawTries();} $('play').disabled=false; msg('Press ▶ and listen'); } }
   else if(cmd==='UNIT'){ $('unit').value=a;$('unitV').textContent=a; }
 }
@@ -836,6 +850,32 @@ function showStory(){ const o=$('story'),ps=[...o.querySelectorAll('p')]; o.clas
   ps.forEach(p=>p.classList.remove('v')); $('begin').style.visibility='hidden'; clearTimeout(showStory.t);
   let i=0; const next=()=>{ if(i<ps.length){ps[i++].classList.add('v');showStory.t=setTimeout(next,1100);} else $('begin').style.visibility='visible'; }; showStory.t=setTimeout(next,400); }
 $('story').onclick=e=>{ if(e.target.id==='begin')return; clearTimeout(showStory.t); $('story').querySelectorAll('p').forEach(p=>p.classList.add('v')); $('begin').style.visibility='visible'; };
+
+/* ---------- live board: report the solve time to the volunteer site (works offline, sends later) ---------- */
+const RP={cfg:JSON.parse(localStorage.getItem('sq_live')||'{}'),q:JSON.parse(localStorage.getItem('sq_live_q')||'[]'),off:0,ep:null,ok:false};
+if(!RP.cfg.dev)RP.cfg.dev='laptop-'+Math.random().toString(36).slice(2,10);
+const rpSave=()=>{localStorage.setItem('sq_live',JSON.stringify(RP.cfg));localStorage.setItem('sq_live_q',JSON.stringify(RP.q));};
+function rpShow(){ const s=$('rStat'),c=RP.cfg; if(!s)return;
+  s.textContent=(!c.url?'Not linked':(c.team?'Next solve counts for '+c.team:'Pick the team'))+' · '+(RP.q.length?'⏳ '+RP.q.length+' waiting to send':(c.url?(RP.ok?'✓ online':'offline'):''));
+  document.querySelectorAll('[data-rteam]').forEach(b=>b.classList.toggle('on',b.dataset.rteam===c.team)); }
+async function rpSync(){ const c=RP.cfg; if(!c.url||!c.pin){rpShow();return;}
+  const base=c.url.trim().replace(/\/+$/,'');
+  try{ const t0=Date.now(),r=await fetch(base+'/api/time',{cache:'no-store'}),j=await r.json(),t1=Date.now();
+    if(!r.ok)throw 0; RP.off=j.now-(t0+t1)/2; RP.ep=j.epoch; RP.q.forEach(e=>{if(e.ep==null)e.ep=j.epoch;});
+    if(RP.q.length){ const p=await fetch(base+'/api/events',{method:'POST',headers:{'content-type':'application/json','x-pin':c.pin},body:JSON.stringify({events:RP.q,device:{id:c.dev,by:'Puzzle laptop',role:'puzzle',room:c.room,off:Math.round(RP.off),pending:0}})});
+      const k=await p.json(); if(!p.ok)throw 0; const done=new Set([...k.ok,...k.bad.map(b=>b.id)]); RP.q=RP.q.filter(e=>!done.has(e.id)); rpSave(); }
+    RP.ok=true; }catch(e){ RP.ok=false; }
+  rpShow(); }
+function rpSolved(){ const c=RP.cfg; if(!c.url||!c.team||!c.room)return '';
+  const t=Math.round(Date.now()+RP.off), team=c.team;
+  RP.q.push({id:c.dev+'-'+t,type:'solved',src:'puzzle',team,room:c.room,t,ep:RP.ep,dev:c.dev,by:'Puzzle laptop'});
+  c.team=''; rpSave(); rpSync();                          // one solve per team: the Keeper picks the next team
+  return '📡 '+team+' solved at '+new Date(t).toLocaleTimeString('en-GB',{hour12:false})+' · sent to the live board';
+}
+$('rUrl').value=RP.cfg.url||''; $('rPin').value=RP.cfg.pin||''; if(RP.cfg.room)$('rRoom').value=RP.cfg.room;
+$('rSave').onclick=()=>{ RP.cfg.url=$('rUrl').value.trim(); RP.cfg.pin=$('rPin').value.trim(); RP.cfg.room=$('rRoom').value; rpSave(); rpSync(); };
+document.querySelectorAll('[data-rteam]').forEach(b=>b.onclick=()=>{ RP.cfg.team=RP.cfg.team===b.dataset.rteam?'':b.dataset.rteam; rpSave(); rpShow(); });
+rpSave(); rpSync(); setInterval(rpSync,6000);
 $('begin').onclick=()=>$('story').classList.remove('show');
 showStory();
 </script>
