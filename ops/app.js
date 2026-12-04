@@ -160,7 +160,7 @@ function bindLogin() {
       put('epochSeen', epoch);
       tab = null; save(); toast('Clock checked · phone is ' + Math.abs(clock.off / 1000).toFixed(1) + ' s ' + (clock.off > 0 ? 'slow' : 'fast'));
       render(true); sync();
-    } catch (e) { err.textContent = e.status === 401 ? 'Wrong PIN.' : 'No connection. Move to better Wi-Fi and try again.'; }
+    } catch (e) { err.textContent = e.status === 401 ? 'Wrong PIN (or the PINs are not set on Vercel yet).' : e.status ? 'Server: ' + e.message : 'No connection. Move to better Wi-Fi and try again.'; }
   };
 }
 
