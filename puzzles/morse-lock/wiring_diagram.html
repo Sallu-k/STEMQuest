@@ -94,7 +94,7 @@ ul{margin:0;padding-left:20px}li{margin:3px 0}
     <path d="M442 470H540" stroke="#e08a1c" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
     <path d="M540 456v28l24 -14z" fill="#ffcf4a" stroke="#1c1416" stroke-width="2"/><path d="M566 456v28" stroke="#1c1416" stroke-width="3"/>
     <path d="M566 470H800" stroke="#1c1416" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
-    <text x="600" y="492" font-size="13" fill="#6b5d60">big LED (optional)</text>
+    <text x="600" y="492" font-size="13" fill="#6b5d60">LED: lit between letters</text>
   </g>
   <text x="560" y="40" font-size="14" fill="#6b5d60" text-anchor="middle">Buttons: no resistors needed (internal pull-ups)</text>
 </svg>
@@ -111,7 +111,7 @@ ul{margin:0;padding-left:20px}li{margin:3px 0}
       <tr><td><span class="dot" style="background:#e0b21c"></span>Yellow button</td><td>D5</td><td>GND</td></tr>
       <tr><td><span class="dot" style="background:#0b0b0b"></span>Black button (next word · hold = same word)</td><td>D6</td><td>GND</td></tr>
       <tr><td>Buzzer +</td><td>D9 (via 100 Ω)</td><td>Buzzer − to GND</td></tr>
-      <tr><td>Big LED (optional)</td><td>D13 via 220 Ω to long leg</td><td>short leg to GND</td></tr>
+      <tr><td>LED (new-letter light)</td><td>D13 via 220 Ω to long leg</td><td>short leg to GND</td></tr>
     </table>
   </div>
   <div class="card">
@@ -121,14 +121,14 @@ ul{margin:0;padding-left:20px}li{margin:3px 0}
       <li>5 × push buttons (red, blue, white, yellow, black)</li>
       <li>1 × buzzer (passive best; active works, see note)</li>
       <li>1 × 100 Ω resistor (optional, protects the pin)</li>
-      <li>1 × LED + 220 Ω (optional, flashes with every beep)</li>
+      <li>1 × LED + 220 Ω (lights during the pause between letters, and when the lock opens)</li>
       <li>Jumper wires, breadboard or a box</li>
     </ul>
     <h3 style="margin-top:14px">Notes</h3>
     <ul>
       <li><b>4-leg buttons:</b> use two legs on a diagonal. Those are always on opposite sides of the switch.</li>
       <li><b>Active buzzer</b> (beeps on its own with plain 5 V): set <code>PASSIVE_BUZZER 0</code> in the sketch.</li>
-      <li>Keep the board where players can see its LED.</li>
+      <li>Put the LED where players can see it: it means “new letter, start a new line”.</li>
     </ul>
   </div>
 </div>
