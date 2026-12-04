@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEMQUEST – Clear the Picture</title>
+<style>
+:root{--bg:#eaf4f2;--grid:#d3e5e1;--card:#ffffff;--tx:#10262b;--mu:#4f6a70;--ac:#0f766e;--am:#b45309;--ok:#15803d;--bad:#c2410c;--ln:#bcd4d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08151c;--grid:#10252e;--card:#0f2530;--tx:#e3f4f1;--mu:#8fb2b8;--ac:#2dd4bf;--am:#fbbf24;--ok:#4ade80;--bad:#fb923c;--ln:#1f4150}}
+:root[data-theme="dark"]{--bg:#08151c;--grid:#10252e;--card:#0f2530;--tx:#e3f4f1;--mu:#8fb2b8;--ac:#2dd4bf;--am:#fbbf24;--ok:#4ade80;--bad:#fb923c;--ln:#1f4150}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background-color:var(--bg);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+main{max-width:660px;margin:0 auto;padding:16px}
+h1{margin:0;font:800 24px ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--ac);border-left:6px solid var(--am);padding-left:10px}
+.sub{color:var(--mu);margin:6px 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:4px;padding:14px;margin-bottom:14px;box-shadow:4px 4px 0 var(--ln)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button,.chk{font:700 14px ui-monospace,Menlo,monospace;padding:10px 0;border-radius:3px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);cursor:pointer}
+.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.mu{color:var(--mu);font-size:13px}
+#pic{display:flex;justify-content:center;padding:12px;border:1px dashed var(--ln);background:#000;position:relative;overflow:hidden;transition:box-shadow .6s}
+#pic::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px);pointer-events:none}
+#pic svg{width:60%;max-width:210px;height:auto;transition:filter .9s}
+#pic.good{box-shadow:0 0 26px 4px var(--ok)}
+#pic.bad{box-shadow:0 0 26px 4px var(--bad)}
+.prog{font:700 15px ui-monospace,Menlo,monospace;text-align:center;margin-top:10px;color:var(--am)}
+.q{border-top:1px dashed var(--ln);padding:14px 0}
+.q:first-child{border-top:0}
+.q b{color:var(--am);font-family:ui-monospace,Menlo,monospace}
+.ck{color:var(--tx);margin:8px 0 2px}
+.ck svg{width:100%;max-width:340px;height:auto;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ck text{fill:currentColor;stroke:none;font:600 13px ui-monospace,Menlo,monospace}
+.ck text.u{fill:var(--am);font-weight:800}
+.row{display:flex;gap:8px;margin-top:8px}
+.row input{flex:1;min-width:0;font:600 17px ui-monospace,Menlo,monospace;padding:8px;border-radius:3px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+.chk{padding:8px 16px;background:var(--am);color:#111;border-color:var(--am)}
+.q.done{opacity:.7}.q.done .row{display:none}
+.fb{font-size:14px;margin-top:6px;min-height:1.2em}
+.fb.ok{color:var(--ok);font-weight:700}
+#final{display:none;border-color:var(--ok)}
+#final .dest{font:800 24px ui-monospace,Menlo,monospace;color:var(--ok)}
+</style></head><body><main>
+<h1>CLEAR THE PICTURE 🔍</h1>
+<div class="sub">The hint picture is blurred. Solve each question, some with circuits, using your method sheet. Every correct answer makes the picture clearer. Solve all five to see your clue and next destination.</div>
+
+<div class="card"><div class="mu">Pick the card number you were given</div><div class="tabs" id="tabs"></div></div>
+
+<div class="card">
+  <div id="pic"><svg viewBox="0 0 120 160" id="img">
+    <rect x="46" y="8" width="28" height="14" rx="3" fill="#8b5a2b"/>
+    <rect x="50" y="22" width="20" height="22" fill="#6fb1c8"/>
+    <path d="M50 44C28 56 20 70 20 92V138Q20 150 32 150H88Q100 150 100 138V92C100 70 92 56 70 44Z" fill="#6fb1c8"/>
+    <path d="M24 110H96V138Q96 146 88 146H32Q24 146 24 138Z" fill="#7be08f" opacity=".8"/>
+    <rect x="34" y="78" width="52" height="40" rx="5" fill="#fff"/>
+    <circle cx="60" cy="94" r="10" fill="#1d1a22"/><rect x="53" y="100" width="14" height="9" rx="2" fill="#1d1a22"/>
+    <circle cx="56" cy="93" r="2.6" fill="#fff"/><circle cx="64" cy="93" r="2.6" fill="#fff"/>
+    <path d="M44 114L76 114M40 109L80 109" stroke="#a31a2e" stroke-width="3"/>
+  </svg></div>
+  <div class="prog" id="prog"></div>
+</div>
+
+<div class="card" id="qs"></div>
+
+<div class="card" id="final">
+  <div class="mu">Picture clear ✓</div>
+  <div class="mu" style="margin-top:8px">Your next destination</div>
+  <div class="dest" id="fd"></div>
+  <div class="mu" style="margin-top:10px">Your clue</div>
+  <div id="fc" style="font-weight:600;font-size:18px"></div>
+</div>
+</main>
+<script>
+// ===== ORGANISER SETTINGS =====
+// MAIN = same questions for most teams (shuffled order per card). SIMPLE = easier set for one card.
+// order = which questions appear, and in what order. Each card has its own destination and clue.
+const CARDS=[
+ {set:"main",  order:[0,1,2,3,4], dest:"Library",           clue:"Look at the wires. One colour is different."},
+ {set:"main",  order:[2,4,0,3,1], dest:"Innovation Centre", clue:"A band is missing from one resistor."},
+ {set:"main",  order:[3,0,4,1,2], dest:"Electronics Lab",   clue:"The file was a different colour from the start."},
+ {set:"simple",order:[0,1,2,3,4], dest:"Classroom block",   clue:"Strips between the papers changed colour."}
+];
+const TOL=0.02;   // answers within 2% are accepted
+// ==============================
+const $=id=>document.getElementById(id);
+const zH=(x,y)=>`<path d="M${x} ${y}l5 0 4 -8 8 16 8 -16 8 16 8 -16 4 8 5 0"/>`;
+const zV=(x,y)=>`<g transform="translate(${x} ${y}) rotate(90)"><path d="M0 0l5 0 4 -8 8 16 8 -16 8 16 8 -16 4 8 5 0"/></g>`;
+const T=(x,y,t,a,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}"${c?` class="${c}"`:""}>${t}</text>`;
+const bat=(cx,y)=>`<path d="M${cx-4} ${y-14}V${y+14}M${cx+4} ${y-8}V${y+8}"/>`;
+function single(V,R){
+  return `<svg viewBox="0 0 300 130"><path d="M30 100V35H125M175 35H270V100H154M146 100H30"/>${zH(125,35)}${bat(150,100)}
+  ${T(150,20,"R = "+R+" Ω")}${T(150,127,"V = "+V+" V")}${T(40,72,"I = ?","start","u")}</svg>`;
+}
+function series(V,Rs,ask="I = ?"){
+  const n=Rs.length,gap=(260-50*n)/(n+1);let p="M30 100V35",z="",l="";
+  Rs.forEach((r,i)=>{const x=20+gap*(i+1)+50*i;p+=`H${x}`;z+=zH(x,35);p+=`M${x+50} 35`;l+=T(x+25,20,r+" Ω");});
+  p+="H270V100H154M146 100H30";
+  return `<svg viewBox="0 0 300 130"><path d="${p}"/>${z}${bat(150,100)}${l}${T(150,127,"V = "+V+" V")}${T(40,72,ask,"start","u")}</svg>`;
+}
+function parallel(V,Rs,ask="I = ?"){
+  const xs=[150,260],end=xs[Rs.length-1];let br="",lb="";
+  Rs.forEach((r,i)=>{const x=xs[i];br+=`<path d="M${x} 22V32M${x} 82V108"/>${zV(x,32)}`;lb+=T(x+8,62,"R"+(i+1)+" = "+r+" Ω","start");});
+  return `<svg viewBox="0 0 350 130"><path d="M40 22V60M40 68V108M40 22H${end}M40 108H${end}M30 60H50M35 68H45"/>${br}${lb}${T(52,66,"V = "+V+" V","start")}${T(20,127,ask,"start","u")}</svg>`;
+}
+const SETS={
+ main:[
+  {t:"Find the current I in this circuit. (A)",svg:single(12,4),a:3},
+  {t:"The resistors are in series. Find the current I. (A)",svg:series(24,[10,20,30]),a:0.4},
+  {t:"The resistors are in parallel. Find the total current from the battery. (A)",svg:parallel(12,[6,3]),a:6},
+  {t:"A heater on a 10 V supply draws 4 A. Find the power. (W)",a:40},
+  {t:"A 100 µF capacitor is on a 50 Hz supply. Find its reactance. (Ω)",a:1/(2*Math.PI*50*100e-6)}
+ ],
+ simple:[
+  {t:"Find the current I in this circuit. (A)",svg:single(6,2),a:3},
+  {t:"A current of 2 A flows through a 5 Ω resistor. Find the voltage. (V)",a:10},
+  {t:"These two resistors are in series. Find the total resistance. (Ω)",svg:series(9,[5,10],"R = ?"),a:15},
+  {t:"A lamp on a 10 V supply draws 2 A. Find the power. (W)",a:20},
+  {t:"Two 10 Ω resistors are in parallel. Find the total resistance. (Ω)",svg:parallel(10,[10,10],"R = ?"),a:5}
+ ]
+};
+const build=c=>c.order.map((k,i)=>({...SETS[c.set][k],n:i+1}));
+let cur=0;
+const state=CARDS.map(()=>({done:[0,0,0,0,0],tries:[0,0,0,0,0],fb:["","","","",""]}));
+function tabs(){
+  $("tabs").innerHTML=CARDS.map((_,i)=>`<button data-i="${i}" class="${i===cur?"on":""}">Card ${i+1}</button>`).join("");
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;tabs();render();});
+}
+function flash(cls){const p=$("pic");p.classList.add(cls);setTimeout(()=>p.classList.remove(cls),900);}
+function render(){
+  const c=CARDS[cur],qs=build(c),st=state[cur],n=st.done.reduce((a,b)=>a+b,0);
+  $("qs").innerHTML=qs.map((q,i)=>`<div class="q ${st.done[i]?"done":""}">
+    <div><b>Step ${q.n}.</b> ${q.t}</div>${q.svg?`<div class="ck">${q.svg}</div>`:""}
+    <div class="row"><input id="in${i}" inputmode="decimal" placeholder="Your answer"><button class="chk" data-i="${i}">Check</button></div>
+    <div class="fb ${st.done[i]?"ok":""}" id="fb${i}">${st.done[i]?"Correct ✓":st.fb[i]}</div></div>`).join("");
+  document.querySelectorAll(".chk").forEach(b=>b.onclick=()=>check(+b.dataset.i));
+  document.querySelectorAll(".row input").forEach((el,i)=>el.onkeydown=e=>{if(e.key==="Enter")check(i);});
+  const blur=Math.round(22*(1-n/5)),glow=n*5;
+  $("img").style.filter=`blur(${blur}px) drop-shadow(0 0 ${glow}px #4ade80)`;
+  $("prog").textContent=n+" of 5 solved";
+  $("final").style.display=n===5?"block":"none";
+  if(n===5){$("fd").textContent=c.dest;$("fc").textContent=c.clue;}
+}
+function check(i){
+  const c=CARDS[cur],q=build(c)[i],st=state[cur],v=parseFloat($("in"+i).value);
+  if(isNaN(v)){$("fb"+i).textContent="Enter a number.";return;}
+  if(Math.abs(v-q.a)<=Math.abs(q.a)*TOL){st.done[i]=1;flash("good");render();}
+  else{
+    st.tries[i]++;flash("bad");
+    st.fb[i]=st.tries[i]>=2?"Not correct. Hint: read this step on your method sheet again, then try once more.":"Not correct. Try again.";
+    $("fb"+i).textContent=st.fb[i];
+  }
+}
+tabs();render();
+</script></body></html>
