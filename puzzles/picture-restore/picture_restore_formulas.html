@@ -1,76 +1,45 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Picture Restore · Formula Sheet · STEMQUEST</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Picture Restore · Formula Card (A5, 2 per A4) · STEMQUEST</title>
 <style>
-@page{size:A4;margin:12mm}
-body{font:14px/1.45 system-ui,Segoe UI,sans-serif;color:#1c1416;margin:0;background:#eee}
-.page{background:#fff;width:186mm;margin:10px auto;padding:8mm;box-sizing:border-box}
-@media print{body{background:#fff}.page{margin:0;width:auto;padding:0}}
-h1{font:800 26px system-ui;letter-spacing:.06em;margin:0;text-transform:uppercase}
-.sub{color:#7a6a6e;letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin:2px 0 10px}
-.note{font:italic 15px/1.5 Georgia,serif;border-left:4px solid #b3122e;background:#faf5f3;padding:7px 14px;margin:6px 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{border:2px solid #1c1416;border-radius:10px;padding:9px 12px}
-.card h2{margin:0 0 6px;font:800 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#b3122e}
-.f{font:700 20px Cambria,Georgia,serif;margin:4px 0}
-.f small{font:400 13px system-ui;color:#555;margin-left:6px}
-.key{font-size:12.5px;color:#444;margin:2px 0 0}
-.wide{grid-column:1/-1}
-table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}
-th{background:#f4f0ee;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.how{display:flex;gap:10px;margin-top:10px}.how div{flex:1;border:2px dashed #b3122e;border-radius:10px;padding:7px 10px;font-size:13.5px}
-.how b{color:#b3122e}
-.foot{margin-top:10px;text-align:center;color:#999;font-size:10px;letter-spacing:.2em}
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#ddd;font:13px/1.4 system-ui,Segoe UI,sans-serif;color:#1c1416;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:297mm;height:210mm;margin:10px auto;background:#fff;display:flex;position:relative}
+@media print{body{background:#fff}.sheet{margin:0}}
+.sheet::after{content:"✂";position:absolute;left:50%;top:2mm;transform:translateX(-50%);color:#999;font-size:13px}
+.card{width:148.5mm;height:210mm;padding:11mm 11mm 9mm;display:flex;flex-direction:column}
+.card+.card{border-left:1.5px dashed #aaa}
+h1{font:800 22px system-ui;letter-spacing:.06em;margin:0;text-transform:uppercase}
+.sub{color:#7a6a6e;letter-spacing:.14em;font-size:9.5px;text-transform:uppercase;margin:1px 0 10px}
+h2{font:800 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#b3122e;margin:16px 0 7px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:9px}.f small{display:block;font:400 10.5px system-ui;color:#7a6a6e;margin-top:1px}
+.f div{border:1.5px solid #1c1416;border-radius:8px;padding:11px 10px;font:700 22px Cambria,Georgia,serif;text-align:center}
+table{border-collapse:collapse;width:100%;font-size:12px}td{border-bottom:1px solid #ddd;padding:5px 4px}
+td:first-child{font:700 15px Cambria,Georgia,serif;width:34px;text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.vals{display:flex;gap:8px;flex-wrap:wrap}.vals span{border:1px dashed #b3122e;border-radius:6px;padding:3px 8px;font-size:12.5px}
+.foot{margin-top:auto;text-align:center;color:#999;font-size:9px;letter-spacing:.2em}
 </style></head><body>
-<section class="page">
-<h1>Mirza’s Formula Sheet</h1><div class="sub">STEMQUEST · Round 3 · Picture Restore · keep this on the table</div>
-<div class="note">Every formula you need for the five questions on the laptop is on this page. Most questions take two steps: work out one number first, then use it in the next formula. — R.M.</div>
-
-<div class="grid">
-  <div class="card"><h2>Q1 · Electricity</h2>
-    <div class="f">V = I × R <small>Ohm’s law</small></div>
-    <div class="f">R = V ÷ I</div>
-    <div class="key">V = voltage (volts, V) · I = current (amps, A) · R = resistance (ohms, Ω)</div>
-    <div class="key" style="margin-top:6px"><b>In series</b>, the battery’s voltage is shared: V<sub>battery</sub> = V<sub>1</sub> + V<sub>2</sub></div>
+<div class="sheet"><section class="card"></section><section class="card"></section></div>
+<template id="t">
+  <h1>Mirza’s Formula Card</h1><div class="sub">STEMQUEST · Round 3 · Picture Restore</div>
+  <h2>Formulas</h2>
+  <div class="f">
+    <div>V = I × R</div><div>P = V × I</div>
+    <div>P = I² × R</div><div>E = P × t</div>
+    <div>F = m × a</div><div>a = (v − u) ÷ t</div>
+    <div>W = m × g</div><div>p = F ÷ A</div>
+    <div>R = R₁ + R₂<small>series</small></div><div>1/R = 1/R₁ + 1/R₂<small>parallel</small></div>
   </div>
-  <div class="card"><h2>Q2 · Motion</h2>
-    <div class="f">a = (v − u) ÷ t <small>acceleration</small></div>
-    <div class="f">F = m × a <small>Newton’s 2nd law</small></div>
-    <div class="key">u = starting speed, v = final speed (m/s) · t = time (s) · a = acceleration (m/s²) · m = mass (kg) · F = force (newtons, N)</div>
-    <div class="key">“At rest” means u = 0.</div>
+  <h2>Symbols</h2>
+  <div class="cols">
+    <table><tr><td>V</td><td>voltage (V)</td></tr><tr><td>I</td><td>current (A)</td></tr><tr><td>R</td><td>resistance (Ω)</td></tr><tr><td>P</td><td>power (W)</td></tr><tr><td>E</td><td>energy (J)</td></tr><tr><td>t</td><td>time (s)</td></tr></table>
+    <table><tr><td>F</td><td>force (N)</td></tr><tr><td>m</td><td>mass (kg)</td></tr><tr><td>a</td><td>acceleration (m/s²)</td></tr><tr><td>u, v</td><td>start, end speed (m/s)</td></tr><tr><td>W</td><td>weight (N)</td></tr><tr><td>p, A</td><td>pressure (Pa), area (m²)</td></tr></table>
   </div>
-  <div class="card"><h2>Q3 · Energy</h2>
-    <div class="f">P = V × I <small>electrical power</small></div>
-    <div class="f">E = P × t <small>energy</small></div>
-    <div class="key">P = power (watts, W) · t = time in <b>seconds</b> · E = energy (joules, J)</div>
-  </div>
-  <div class="card"><h2>Q4 · Pressure</h2>
-    <div class="f">W = m × g <small>weight</small></div>
-    <div class="f">p = F ÷ A <small>pressure</small></div>
-    <div class="key">g = 10 m/s² · W, F = force (N) · A = area (m²) · p = pressure (pascals, Pa)</div>
-  </div>
-  <div class="card wide"><h2>Q5 · Circuits</h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px">
-      <div class="f">R<sub>series</sub> = R<sub>1</sub> + R<sub>2</sub></div>
-      <div class="f">1 ÷ R<sub>parallel</sub> = 1 ÷ R<sub>1</sub> + 1 ÷ R<sub>2</sub></div>
-      <div class="f">I = V ÷ R<sub>total</sub></div>
-      <div class="f">P = I² × R <small>power in one resistor</small></div>
-    </div>
-    <div class="key">Shortcut: two <b>equal</b> resistors in parallel = half of one of them. In a series path, the same current flows through every part.</div>
-  </div>
-  <div class="card wide"><h2>Units: change these first</h2>
-    <table><tr><th>Given as</th><th>Change to</th><th>How</th></tr>
-      <tr><td>milliamps (mA)</td><td>amps (A)</td><td>÷ 1000 &nbsp;(e.g. 50 mA = 0.05 A)</td></tr>
-      <tr><td>minutes</td><td>seconds</td><td>× 60 &nbsp;(e.g. 2 min = 120 s)</td></tr>
-      <tr><td>kilograms (kg)</td><td>newtons of weight</td><td>× g = × 10</td></tr>
-    </table>
-  </div>
-</div>
-
-<div class="how">
-  <div><b>1 · Read</b> the question and write down every number with its unit.</div>
-  <div><b>2 · Convert</b> mA to A and minutes to seconds.</div>
-  <div><b>3 · Two steps:</b> find the first number, then put it into the second formula.</div>
-  <div><b>4 · Type</b> a whole number on the laptop, no units.</div>
-</div>
-<div class="foot">STEMQUEST TEAM</div>
-</section>
+  <h2>Useful values</h2>
+  <div class="vals"><span>g = 10 m/s²</span><span>1 mA = 0.001 A</span><span>1 min = 60 s</span></div>
+  <div class="foot">STEMQUEST TEAM</div>
+</template>
+<script>
+document.querySelectorAll('.card').forEach(c=>c.innerHTML=document.getElementById('t').innerHTML);
+</script>
 </body></html>

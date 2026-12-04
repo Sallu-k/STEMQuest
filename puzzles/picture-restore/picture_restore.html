@@ -95,12 +95,12 @@ canvas{display:block;width:100%;max-width:272px;image-rendering:pixelated}
   <section class="pic">
     <div class="frame" id="frame"><canvas id="cv"></canvas></div>
     <div class="meter" id="meter"></div>
-    <p class="story">Mirza’s last photo, wiped the night he vanished. Each answer repairs a fifth of it, and the last piece matters most. Use Mirza’s Formula Sheet on your table. Split up: each of you take one question.</p>
+    <p class="story">Mirza’s last photo, wiped the night he vanished. Each answer repairs a fifth of it, and the last piece matters most. Use Mirza’s Formula Card on your table. Split up: each of you take one question.</p>
   </section>
   <section class="qs" id="qs"></section>
   <section class="keeper" id="keeper">
     <h3>Keeper</h3>
-    <div class="script">Put one Formula Sheet, scrap paper, pens and a calculator (optional) on the table. Say: “This is Mirza’s study. His camera was wiped, but one photo survived. I only guard it. If you ask, I can read you his two notes, nothing more.”</div>
+    <div class="script">Put one Formula Card, scrap paper, pens and a calculator (optional) on the table. Say: “This is Mirza’s study. His camera was wiped, but one photo survived. I only guard it. If you ask, I can read you his two notes, nothing more.”</div>
     <div class="script"><b>Note 1 (read exactly):</b> “Split up. Each of you take one question. Nobody can solve all five alone in time.”</div>
     <div class="script"><b>Note 2 (read exactly):</b> “Each question takes two steps. Find the first number, then use it in the second formula. Check your units: milliamps, minutes.”</div>
     <div class="script">After 2 wrong answers a card shows a tip. Each wrong answer locks that card for 5 s (stops guessing). Stuck card: <b>Mark solved</b> below. ⟲ Reset (top bar, PIN) clears everything for the next team.</div>
@@ -118,14 +118,14 @@ canvas{display:block;width:100%;max-width:272px;image-rendering:pixelated}
   </section>
 </main>
 <div class="win" id="win"><div><h2>PICTURE RESTORED</h2><canvas id="cv2" style="width:200px;margin:16px auto 0;border:4px solid #2e9b5b;border-radius:8px"></canvas><div class="code" style="margin:8px 0 22px"><span style="border-bottom:10px double currentColor;padding:0 .1em .05em">R.M.</span></div><p style="font:italic 23px Georgia,serif;color:#e3f4ea;max-width:660px;margin:0 auto 10px">This is how I sign every real page of my notebook: <b>R.M.</b>, underlined <b>twice</b>.<br>Someone will slip false pages among mine. A page with one line under it is not mine.<br>Trust nothing else.</p><p style="color:#7be0a2;font-weight:700">This lock now vouches for your team. Show this screen to the Keeper.</p><p id="wtime" style="font-size:16px"></p><div id="learned" class="learned"></div><p id="rptLine" style="font-size:15px;color:#a9cbb6"></p></div><div class="wk"><button id="winNext">▶ Next team</button><button id="winKeeper">⚙ Keeper panel</button></div></div>
-<div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock in Mirza’s study</div><p>The night I disappeared, someone wiped my camera.</p><p>One photo survived, torn into static. Someone will slip false pages into my notebook, and this photo shows how to tell mine from theirs.</p><p>I hid its pieces behind five problems from my lab. My formula sheet is on the table: every formula you need is on it.</p><p>Restore it before you trust any page.</p><p class="sig">— R.M.</p><p class="do">5 questions &nbsp;·&nbsp; any order &nbsp;·&nbsp; split up the team &nbsp;·&nbsp; whole-number answers, no units &nbsp;·&nbsp; paper and pens allowed</p><button class="go" id="begin">Repair the photo</button></div></div>
+<div class="story-ov" id="story"><div class="in"><div class="tag">SHIELD · Lock in Mirza’s study</div><p>The night I disappeared, someone wiped my camera.</p><p>One photo survived, torn into static. Someone will slip false pages into my notebook, and this photo shows how to tell mine from theirs.</p><p>I hid its pieces behind five problems from my lab. My formula card is on the table: every formula you need is on it.</p><p>Restore it before you trust any page.</p><p class="sig">— R.M.</p><p class="do">5 questions &nbsp;·&nbsp; any order &nbsp;·&nbsp; split up the team &nbsp;·&nbsp; whole-number answers, no units &nbsp;·&nbsp; paper and pens allowed</p><button class="go" id="begin">Repair the photo</button></div></div>
 
 <div class="dlg" id="dlg"><div><b>Keeper code</b><input id="pin" type="password" inputmode="numeric" maxlength="4"><button id="pinOk">Unlock</button></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 
-/* ================= FIVE PHYSICS QUESTIONS (formulas on the printed Formula Sheet) ================= */
+/* ================= FIVE PHYSICS QUESTIONS (formulas on the printed Formula Card) ================= */
 // win(i) on a right answer, miss(i,text) on a wrong one. A tip shows after 2 misses; each miss locks that card for 5 s (stops guessing).
 // Every answer is a whole number, typed without units.
 const GAMES=[
