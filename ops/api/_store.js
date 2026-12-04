@@ -3,7 +3,7 @@
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const P = process.env.SQ_PREFIX || 'sq';
-const K = { ev: P + ':ev', log: P + ':log', dev: P + ':dev', epoch: P + ':epoch' };
+const K = { ev: P + ':ev', log: P + ':log', dev: P + ':dev', epoch: P + ':epoch', cfg: P + ':cfg' };
 
 async function call(path, body) {
   const r = await fetch(URL_ + path, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify(body) });
@@ -25,9 +25,12 @@ const redis = {
   setDev: (id, json) => cmd(['HSET', K.dev, id, json]),
   devs: async () => { const a = await cmd(['HGETALL', K.dev]) || []; const o = []; for (let i = 1; i < a.length; i += 2) o.push(a[i]); return o; },
   reset: async () => { const [e] = await pipe([['INCR', K.epoch], ['DEL', K.ev, K.log, K.dev]]); return Number(e); },
+  // event settings (puzzle list, team order, rules): kept when records are wiped
+  getCfg: () => cmd(['GET', K.cfg]),
+  setCfg: json => cmd(['SET', K.cfg, json]),
 };
 
-const m = { ev: new Map(), log: [], dev: new Map(), epoch: 0 };
+const m = { ev: new Map(), log: [], dev: new Map(), epoch: 0, cfg: null };
 const memory = {
   epoch: async () => m.epoch,
   addMany: async items => items.map(([id, json]) => { if (m.ev.has(id)) return 0; m.ev.set(id, json); return m.log.push(json); }),
@@ -36,6 +39,8 @@ const memory = {
   setDev: async (id, json) => { m.dev.set(id, json); },
   devs: async () => [...m.dev.values()],
   reset: async () => { m.ev.clear(); m.log.length = 0; m.dev.clear(); return ++m.epoch; },
+  getCfg: async () => m.cfg,
+  setCfg: async json => { m.cfg = json; },
 };
 
 export const configured = !!(URL_ && TOKEN);

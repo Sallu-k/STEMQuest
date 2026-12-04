@@ -1,63 +1,76 @@
-# STEMQUEST Live: volunteer records
+# STEMQUEST Live · Round 3
 
-A small website for Round 3. Each volunteer phone records start, solve, hint, time up and hostage-release taps.
-Every tap is saved on the phone at once, with a corrected clock time, and uploaded when there is signal.
-The head coordinator sees a live board, scores, all records and every phone's status.
+One website for the whole of Round 3:
 
-## Deploy (temporary, on Vercel)
+- **Team phones** (one volunteer per team, walking with the team to every venue): a big timer, START, SOLVED, HINT.
+- **Seminar Hall 2 phone**: the hostage crossword for all 4 teams (with "Start all teams now").
+- **Head coordinator**: live board, scores, settings, records, phone status, messages, and a **big screen** for the projector.
+- **📁 Puzzle files**: every puzzle laptop page and printable, **encrypted** (some contain answers). Unlock once with the files code.
 
-1. Make sure this `ops/` folder is pushed to GitHub (it is part of the STEMQuest repo).
-2. On vercel.com: **Add New → Project →** import the **STEMQuest** repo.
-   - **Root Directory:** `ops`
-   - **Framework Preset:** Other
-   - Deploy.
-3. In the new project, open **Storage** and add an **Upstash Redis** database (the free plan is enough).
-   Connect it to this project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you.
-4. Access (optional while testing):
-   - Volunteers need **no PIN** by default: they enter a name and pick their room.
-   - Head coordinator code is **0000** by default. Before the real event, set your own in
-     **Settings → Environment Variables**: `ADMIN_PIN` (8+ digits). Optionally `VOL_PIN` to make volunteers enter a PIN too.
-5. After changing any setting: **Deployments → Redeploy**.
-6. Open the site. If it says "Database not connected", step 3 is not done yet.
+Every tap is saved on the phone at once, with a corrected clock time, and uploaded when there is signal. Weak internet does not lose anything.
 
-After the event: download both CSVs from **Scores**, then delete the Vercel project and the database.
+## Rules built in (change them in ⚙ Setup)
+
+| | |
+|---|---|
+| Timer | 10 min, then 2 min extra for everyone (amber), then **time up** (red). The phone buzzes at 10:00 and 12:00. |
+| Points per puzzle | Solved teams are ranked by time across all 4 teams: **15 / 12 / 10 / 7**. Same second = same place. |
+| Not solved | **5** (time up, or the team gives up) |
+| Hint | **−1** each |
+| Order of the final table | total points, then puzzles solved, then less total time |
+
+A SOLVED tap up to 10 s after time up still counts (reaction time). Later than that, the phone refuses it.
+
+## Deploy (Vercel)
+
+1. vercel.com → **Add New → Project** → import the **STEMQuest** repo. **Root Directory:** `ops` · **Framework:** Other.
+2. **Storage** → add **Upstash Redis** (free) → connect it to the project.
+3. **Settings → Environment Variables**: `ADMIN_PIN` = your own admin code (8+ digits). Without it the code is 0000.
+   Optional: `VOL_PIN` to make volunteers enter a PIN.
+4. **Deployments → Redeploy**. Every push to GitHub redeploys by itself.
+
+## Puzzle files (encrypted)
+
+The files are built into `ops/files/` by:
+
+```
+node sync-files.mjs                         # uses the saved code (ops/.files-code, never pushed)
+FILES_CODE=newcode node sync-files.mjs      # set or change the code
+```
+
+Run it after any puzzle file changes, then push. The list of files is in `sync-files.mjs`.
+
+On a **puzzle laptop**: open the site → 📁 → enter the code → **Download** the laptop page. The saved file works with no internet.
+Then in that page: ⚙ → 1111 → **Live board** → paste the site address → Save. Its solve is sent to the board by itself,
+for the team whose timer is running on that puzzle (or tap the team colour).
 
 ## The day before
 
-- Every volunteer opens the site **on good Wi-Fi**, enters their name, picks their room and logs in.
-  This also measures their phone's clock. Then: browser menu → **Add to Home screen**.
-- Run a rehearsal with fake taps. Watch the **Phones** tab: everyone should show "✓".
-- When done: **Records → Wipe all records**. Unsent rehearsal taps on any phone are then refused automatically.
-- Puzzle laptops: in each puzzle page, ⚙ → 1111 → **Live board**: paste the site address (and the volunteer PIN, if you set one), pick the room, Save.
+- Every volunteer opens the site **on good Wi-Fi**, enters their name, taps their team colour, Start. This also checks the phone’s clock.
+  Then browser menu → **Add to Home screen**. Keep the phone charged; the screen stays on while the timer shows.
+- Head coordinator: ⚙ **Setup** → check the puzzle list and each team’s order. Save.
+- Rehearse with fake taps. Watch **Phones**: everyone should show ✓.
+- Then **Records → Wipe all records** (settings are kept). Unsent rehearsal taps are refused automatically.
 
 ## On the day
 
 | Who | Does |
 |---|---|
-| Room Keeper | Taps the team colour, **▶ START** when the puzzle is handed over, **✔ SOLVED**, **💡 Hint**, **🔓 Hostage out**, **⏱ Time up** |
-| Hall coordinator | Same, for all four teams on the Witness Page |
-| Puzzle laptop | Keeper taps the team colour in the Live board panel before the team starts; the solve is sent by itself |
-| Head coordinator | Watches **Board**, **Scores**, **Phones**; fixes mistakes in **Records** |
+| Team volunteer | Puzzle in their hands → **▶ START** (tap twice). Hint given → **💡 Hint**. Keeper confirms the answer → **✔ SOLVED**. Then **Next →** and walk. |
+| SH2 volunteer | **▶ Start all teams now** when the crossword is handed out, then SOLVED / hint per team. |
+| Head coordinator | Board, Scores; fixes mistakes in **Records**; 📺 **Big screen** on the projector. |
 
-- Important taps (start, solved, hint, time up) need **two taps** to confirm.
-- A volunteer can **undo** their own tap for 30 seconds. After that only the head coordinator can cross it out.
-- Nothing is ever deleted: crossed-out records stay visible.
-- If the puzzle laptop and the Keeper both record a solve, the **earlier** time counts.
-- The **paper slip** stays the backup. If the site and the paper disagree, the paper wins: enter it in **Records → Add a correction**.
-- Urgent messages (Code Red, the offer chain) go by phone or WhatsApp. The site's messages are for records.
+- Big taps need **two taps**. A volunteer can **undo** their own tap for 30 s; after that only the head coordinator can cross it out.
+- Nothing is ever deleted. Crossed-out records stay visible.
+- If a phone dies: log in on any other phone as the **same team**. Everything recorded so far appears.
+- If the laptop and the phone both record a solve, the **earlier** time counts.
+- Paper slips stay the backup. If they disagree, enter the paper time in **Records → Add a correction**.
+- Urgent things (Code Red, the offer chain) go by call or WhatsApp.
 
-## Scores (Round 3, max 75)
-
-- Puzzle solved: 10 each (4 rooms)
-- Speed: in each room, fastest solve 5, then 3, 2, 1
-- Witness Page: 10, plus speed 5 / 3 / 2 / 1
-- Hint: −3 each
-
-Change the points, room names, puzzles or rotation in `config.js`.
+After the event: **Scores → ⬇ CSV** (both), then delete the Vercel project and the database.
 
 ## Test on your computer
 
 ```
-node dev.mjs
+node dev.mjs        # http://localhost:3000 · volunteers open · admin code 0000
 ```
-Open http://localhost:3000 (volunteers need no PIN, admin code 0000). Data is kept in memory until you stop it.

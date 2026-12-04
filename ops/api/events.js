@@ -3,7 +3,7 @@ import { cors, roleOf, body } from './_auth.js';
 
 // Append-only log. Nothing is ever edited or deleted; corrections are new events ("void", or an admin entry).
 const TEAMS = new Set(['Blue', 'Yellow', 'Red', 'Green']);
-const ROOMS = new Set(['IC', 'LIB', 'DL', 'AL', 'HALL']);
+const PZ = /^[a-z0-9-]{1,24}$/;
 const TEAM_TYPES = new Set(['start', 'solved', 'hint', 'timeup', 'release']);
 const TYPES = new Set([...TEAM_TYPES, 'undo', 'void', 'msg']);
 const DAY = 864e5;
@@ -14,7 +14,7 @@ function check(e, role, epoch, now) {
   if (!TYPES.has(e.type)) return 'unknown type';
   if (typeof e.t !== 'number' || Math.abs(e.t - now) > DAY) return 'bad time';
   if (e.ep !== epoch) return 'from an old session (before reset)';
-  if (TEAM_TYPES.has(e.type) && (!TEAMS.has(e.team) || !ROOMS.has(e.room))) return 'team or room missing';
+  if (TEAM_TYPES.has(e.type) && (!TEAMS.has(e.team) || !(PZ.test(e.pz || '') || PZ.test(String(e.room || '').toLowerCase())))) return 'team or puzzle missing';
   if ((e.type === 'undo' || e.type === 'void') && typeof e.ref !== 'string') return 'nothing to undo';
   if (e.type === 'void' && role !== 'admin') return 'only admin can void';
   if (e.type === 'msg' && (typeof e.text !== 'string' || !e.text.trim())) return 'empty message';
@@ -22,7 +22,7 @@ function check(e, role, epoch, now) {
   if (e.src === 'admin' && role !== 'admin') return 'only admin can enter corrections';
   return null;
 }
-const KEEP = ['id', 'type', 't', 'ep', 'team', 'room', 'dev', 'by', 'src', 'ref', 'to', 'text'];
+const KEEP = ['id', 'type', 't', 'ep', 'team', 'pz', 'room', 'dev', 'by', 'src', 'ref', 'to', 'text'];
 const clean = e => Object.fromEntries(KEEP.filter(k => e[k] !== undefined).map(k => [k, typeof e[k] === 'string' ? e[k].slice(0, 300) : e[k]]));
 
 export default async function handler(req, res) {
@@ -50,6 +50,7 @@ export default async function handler(req, res) {
     if (reset) after = 0;
     const raw = after < len ? await store.range(after) : [];
     const out = { events: raw.map(s => JSON.parse(s)), next: after + raw.length, reset, epoch, now: Date.now() };
+    const cfg = await store.getCfg(); if (cfg) out.cfg = JSON.parse(cfg);
     if (role === 'admin') out.devices = (await store.devs()).map(s => JSON.parse(s));
     res.status(200).json(out);
   } catch (e) {

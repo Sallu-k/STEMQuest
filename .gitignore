@@ -1,2 +1,5 @@
 puzzles/morse-lock/build/
 .playwright-cli/
+
+# files code for sync-files.mjs (never push)
+ops/.files-code

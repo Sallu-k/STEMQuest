@@ -239,8 +239,8 @@ summary{cursor:pointer;color:var(--dim);letter-spacing:.1em;text-transform:upper
     <div class="script">When it opens: show the code screen, hand over the notebook page, message the Archivist “[Colour] lock open”.</div>
 <div class="live">
       <h3>Live board (optional)</h3>
-      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="PIN (if any)" style="width:130px"><select id="rRoom"><option value="IC">Innovation Centre</option><option value="LIB">Library</option><option value="DL">Digital Lab</option><option value="AL">Analog Lab</option></select><button id="rSave">Save</button></div>
-      <div class="lr">Team in the room now:
+      <div class="lr"><input id="rUrl" placeholder="https://your-site.vercel.app"><input id="rPin" type="password" placeholder="PIN (if any)" style="width:130px"><select id="rPz"><option value="morse">Morse Lock</option><option value="picture">Picture Restore</option><option value="chips">Four Chips</option><option value="cipher">Counting Code</option><option value="crossword">Mirza’s Crossword</option></select><button id="rSave">Save</button></div>
+      <div class="lr">Team (picked up from the team phone, or tap):
         <button data-rteam="Blue" style="background:#2f6fd6">Blue</button><button data-rteam="Yellow" style="background:#c99a0e">Yellow</button><button data-rteam="Red" style="background:#d23a3a">Red</button><button data-rteam="Green" style="background:#2e9b5b">Green</button>
         <span id="rStat"></span></div>
     </div>
@@ -1356,28 +1356,38 @@ function showStory(){ const o=$('story'),ps=[...o.querySelectorAll('p')]; o.clas
 $('story').onclick=e=>{ if(e.target.id==='begin'||e.target.id==='beginDemo')return; clearTimeout(showStory.t); $('story').querySelectorAll('p').forEach(p=>p.classList.add('v')); $('begin').style.visibility='visible'; $('beginDemo').style.visibility='visible'; };
 
 /* ---------- live board: report the solve time to the volunteer site (works offline, sends later) ---------- */
-const RP={cfg:JSON.parse(localStorage.getItem('sq_live')||'{}'),q:JSON.parse(localStorage.getItem('sq_live_q')||'[]'),off:0,ep:null,ok:false};
+const RP={cfg:JSON.parse(localStorage.getItem('sq_live')||'{}'),q:JSON.parse(localStorage.getItem('sq_live_q')||'[]'),off:0,ep:null,ok:false,auto:''};
 if(!RP.cfg.dev)RP.cfg.dev='laptop-'+Math.random().toString(36).slice(2,10);
+if(!RP.cfg.pz)RP.cfg.pz=({IC:'morse',LIB:'picture',DL:'chips',AL:'cipher'})[RP.cfg.room]||'morse';
 const rpSave=()=>{localStorage.setItem('sq_live',JSON.stringify(RP.cfg));localStorage.setItem('sq_live_q',JSON.stringify(RP.q));};
-function rpShow(){ const s=$('rStat'),c=RP.cfg; if(!s)return;
-  s.textContent=(!c.url?'Not linked':(c.team?'Next solve counts for '+c.team:'Pick the team'))+' · '+(RP.q.length?'⏳ '+RP.q.length+' waiting to send':(c.url?(RP.ok?'✓ online':'offline'):''));
-  document.querySelectorAll('[data-rteam]').forEach(b=>b.classList.toggle('on',b.dataset.rteam===c.team)); }
+const rpTeam=()=>RP.cfg.team||RP.auto;
+function rpShow(){ const s=$('rStat'),c=RP.cfg; if(!s)return; const t=rpTeam();
+  s.textContent=(!c.url?'Not linked':(t?'Next solve counts for '+t+(c.team?'':' (from the team phone)'):'Pick the team'))+' · '+(RP.q.length?'⏳ '+RP.q.length+' waiting to send':(c.url?(RP.ok?'✓ online':'offline'):''));
+  document.querySelectorAll('[data-rteam]').forEach(b=>b.classList.toggle('on',b.dataset.rteam===t)); }
+// which team's timer is running on this puzzle right now (from the team phones)
+function rpRunning(evs){ const dead=new Set(evs.filter(e=>e.type==='void'||e.type==='undo').map(e=>e.ref)), st={};
+  for(const e of evs){ if(dead.has(e.id)||!e.team||(e.pz||'')!==RP.cfg.pz)continue;
+    if(e.type==='start')st[e.team]={t:e.t,open:true}; else if((e.type==='solved'||e.type==='timeup')&&st[e.team])st[e.team].open=false; }
+  const now=Date.now()+RP.off, live=Object.entries(st).filter(([,v])=>v.open&&now-v.t<20*60e3).sort((a,b)=>b[1].t-a[1].t);
+  return live.length?live[0][0]:''; }
 async function rpSync(){ const c=RP.cfg; if(!c.url){rpShow();return;}
-  const base=c.url.trim().replace(/\/+$/,'');
+  const base=c.url.trim().replace(/\/+$/,''), H={'content-type':'application/json','x-pin':c.pin||''};
   try{ const t0=Date.now(),r=await fetch(base+'/api/time',{cache:'no-store'}),j=await r.json(),t1=Date.now();
     if(!r.ok)throw 0; RP.off=j.now-(t0+t1)/2; RP.ep=j.epoch; RP.q.forEach(e=>{if(e.ep==null)e.ep=j.epoch;});
-    if(RP.q.length){ const p=await fetch(base+'/api/events',{method:'POST',headers:{'content-type':'application/json','x-pin':c.pin||''},body:JSON.stringify({events:RP.q,device:{id:c.dev,by:'Puzzle laptop',role:'puzzle',room:c.room,off:Math.round(RP.off),pending:0}})});
+    if(RP.q.length){ const p=await fetch(base+'/api/events',{method:'POST',headers:H,body:JSON.stringify({events:RP.q,device:{id:c.dev,by:'Puzzle laptop',role:'puzzle',room:c.pz,off:Math.round(RP.off),pending:0}})});
       const k=await p.json(); if(!p.ok)throw 0; const done=new Set([...k.ok,...k.bad.map(b=>b.id)]); RP.q=RP.q.filter(e=>!done.has(e.id)); rpSave(); }
+    const g=await fetch(base+'/api/events?after=0',{headers:H,cache:'no-store'}); if(g.ok){ const d=await g.json(); RP.auto=rpRunning(d.events||[]);
+      const sel=$('rPz'); if(d.cfg&&sel&&!sel.dataset.filled){ sel.innerHTML=d.cfg.puzzles.map(p=>'<option value="'+p.id+'">'+p.name.replace(/</g,'')+'</option>').join(''); sel.value=c.pz; sel.dataset.filled=1; } }
     RP.ok=true; }catch(e){ RP.ok=false; }
   rpShow(); }
-function rpSolved(){ const c=RP.cfg; if(!c.url||!c.team||!c.room)return '';
-  const t=Math.round(Date.now()+RP.off), team=c.team;
-  RP.q.push({id:c.dev+'-'+t,type:'solved',src:'puzzle',team,room:c.room,t,ep:RP.ep,dev:c.dev,by:'Puzzle laptop'});
-  c.team=''; rpSave(); rpSync();                          // one solve per team: the Keeper picks the next team
+function rpSolved(){ const c=RP.cfg, team=rpTeam(); if(!c.url||!team||!c.pz)return '';
+  const t=Math.round(Date.now()+RP.off);
+  RP.q.push({id:c.dev+'-'+t,type:'solved',src:'puzzle',team,pz:c.pz,t,ep:RP.ep,dev:c.dev,by:'Puzzle laptop'});
+  c.team=''; RP.auto=''; rpSave(); rpSync();                          // one solve per team: the next team is picked up from its phone
   return '📡 '+team+' solved at '+new Date(t).toLocaleTimeString('en-GB',{hour12:false})+' · sent to the live board';
 }
-$('rUrl').value=RP.cfg.url||''; $('rPin').value=RP.cfg.pin||''; if(RP.cfg.room)$('rRoom').value=RP.cfg.room;
-$('rSave').onclick=()=>{ RP.cfg.url=$('rUrl').value.trim(); RP.cfg.pin=$('rPin').value.trim(); RP.cfg.room=$('rRoom').value; rpSave(); rpSync(); };
+$('rUrl').value=RP.cfg.url||''; $('rPin').value=RP.cfg.pin||''; $('rPz').value=RP.cfg.pz;
+$('rSave').onclick=()=>{ RP.cfg.url=$('rUrl').value.trim(); RP.cfg.pin=$('rPin').value.trim(); RP.cfg.pz=$('rPz').value; rpSave(); rpSync(); };
 document.querySelectorAll('[data-rteam]').forEach(b=>b.onclick=()=>{ RP.cfg.team=RP.cfg.team===b.dataset.rteam?'':b.dataset.rteam; rpSave(); rpShow(); });
 rpSave(); rpSync(); setInterval(rpSync,6000);
 $('begin').onclick=()=>$('story').classList.remove('show');
