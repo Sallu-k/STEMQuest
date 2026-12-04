@@ -16,6 +16,7 @@ const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd',
 
 let dev = get('dev') || uid(); put('dev', dev);
 let me = get('me');                       // {name, role:'team'|'hall'|'admin', team, pin}
+if (me && !(me.role === 'admin' || me.role === 'hall' || (me.role === 'team' && C.TEAMS[me.team]))) { me = null; put('me', null); }   // logged in on the old room-based version
 let clock = get('clock') || { off: 0, rtt: 9e9, at: 0 };
 let queue = get('queue') || [];           // taps not yet accepted by the server
 let known = get('known') || {};           // every event we know of, by id
