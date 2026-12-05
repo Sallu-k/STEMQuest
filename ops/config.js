@@ -3,10 +3,10 @@
 // the head coordinator changes them on the site (⚙ Setup tab), and every phone picks the change up.
 window.SQ = {
   TEAMS: {
-    Blue:   { c: '#3b7bf0', ink: '#fff', side: 'Boys' },
-    Yellow: { c: '#f2c230', ink: '#1a1400', side: 'Boys' },
-    Red:    { c: '#e5484d', ink: '#fff', side: 'Girls' },
-    Green:  { c: '#30a46c', ink: '#fff', side: 'Girls' },
+    Blue:   { c: '#3f76e4', ink: '#fff', side: 'Boys' },
+    Yellow: { c: '#e4b43c', ink: '#1a1400', side: 'Boys' },
+    Red:    { c: '#d9434b', ink: '#fff', side: 'Girls' },
+    Green:  { c: '#2e9d69', ink: '#fff', side: 'Girls' },
   },
   DEFAULT_CFG: {
     puzzles: [

@@ -208,7 +208,7 @@ function control(d, team, pz, compact) {
     const { S } = scores(d), sc = S[team].by[pz];
     h = `<div class="result ok"><div class="big">✔ ${mmss(c.dur)}</div><div>Solved${c.src === 'puzzle' ? ' · reported by the puzzle laptop' : ''}</div>
       <div class="sub">${c.start ? hms(c.start) : '—'} → ${hms(c.solved)}${c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ''}</div>
-      ${sc && sc.rank ? `<div class="place">${ord(sc.rank)} fastest so far · ${sc.pts} pts</div>` : ''}${c.warn ? `<div class="warnl">⚠ ${esc(c.warn)}: tell the head coordinator</div>` : ''}</div>`;
+      ${me.role === 'admin' && sc && sc.rank ? `<div class="place">${ord(sc.rank)} fastest so far · ${sc.pts} pts</div>` : ''}${c.warn ? `<div class="warnl">⚠ ${esc(c.warn)}: tell the head coordinator</div>` : ''}</div>`;
   } else {
     h = `<div class="result bad"><div class="big">⏱ Time up</div><div>Not solved · ${K.unfinished} points</div>
       <div class="sub">${c.start ? 'Started ' + hms(c.start) : ''}${c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ''}</div>
