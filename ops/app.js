@@ -57,18 +57,15 @@ document.addEventListener('click', e => { const a = e.target.closest?.('[data-wi
 const save = () => { if (wiping) return; put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); put('sides', sides); };
 
 /* ---------------- settings ---------------- */
-const CFG = () => { const c = cfg || C.DEFAULT_CFG; for (const k in C.DEFAULT_CFG) if (c[k] === undefined) c[k] = JSON.parse(JSON.stringify(C.DEFAULT_CFG[k])); return c; };
+const CFG = () => { const c = cfg || C.DEFAULT_CFG; for (const k in C.DEFAULT_CFG) if (c[k] === undefined || (k === 'routes' && !TEAMS.some(t => Array.isArray(c.routes?.[t])))) c[k] = JSON.parse(JSON.stringify(C.DEFAULT_CFG[k])); return c; };
 const GRACE = () => CFG().graceSec * 1000;
 const PZ = id => CFG().puzzles.find(p => p.id === id) || { id, name: id, venue: '' };
 const LIM = () => CFG().limitMin * 60e3, END = () => (CFG().limitMin + CFG().extraMin) * 60e3;
 const roundPuzzles = () => CFG().puzzles.filter(p => !p.hall);
 const hallPuzzles = () => CFG().puzzles.filter(p => p.hall);
 const sideOf = t => sides[t] || (me?.role === 'team' && me.team === t ? me.side : '') || '';
-const sameSide = t => TEAMS.filter(x => sideOf(x) && sideOf(x) === sideOf(t));
-const slotOf = t => sameSide(t).indexOf(t) % 2;                     // 0 → route 1, 1 → route 2
 const sideWarn = s => { const n = TEAMS.filter(t => sideOf(t) === s).length; return n > 2 ? n + ' teams chose ' + s : ''; };
-const orderOf = team => !sideOf(team) ? [] : (CFG().routes[sideOf(team)]?.[slotOf(team)] || []).filter(id => CFG().puzzles.some(p => p.id === id));
-const sideTxt = t => sideOf(t) ? sideOf(t) + ' · route ' + (slotOf(t) + 1) : 'Boys or girls?';
+const orderOf = team => (CFG().routes[team] || []).filter(id => CFG().puzzles.some(p => p.id === id && !p.hall));
 const pzOf = e => e.pz || C.ROOM2PZ[e.room] || String(e.room || '').toLowerCase();
 
 /* ---------------- network ---------------- */
@@ -278,7 +275,7 @@ function viewLogin() {
   <label>Your name</label><input id="lname" autocomplete="name" value="${esc(pick.name || '')}" placeholder="e.g. Ayaan">
   <label>Which team do you walk with?</label><div class="tgrid">${TEAMS.map(tb).join('')}</div>
   ${pick.role === 'team' && pick.team ? `<label>Is ${pick.team} a boys’ or girls’ team?</label><div class="sides" style="--tc:${C.TEAMS[pick.team].c}">${sb('Boys')}${sb('Girls')}</div>
-  <p class="note">${pick.side ? 'Venues for ' + pick.side.toLowerCase() + ' are given automatically.' : 'The venues are given by this.'}</p>` : ''}
+  <p class="note">The route is set by the head coordinator.</p>` : ''}
   <div class="roles"><button data-role="hall" class="${pick.role === 'hall' ? 'sel' : ''}">🏛 Seminar Hall 2<small>hostage crossword · all teams</small></button>
   <button data-role="admin" class="${pick.role === 'admin' ? 'sel' : ''}">⭐ Head coordinator<small>board · scores · setup</small></button></div>
   <div style="display:${pick.role === 'admin' || pick.needPin ? 'block' : 'none'}"><label>${pick.role === 'admin' ? 'Admin code' : 'Volunteer PIN'}</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off"></div>
@@ -323,14 +320,14 @@ function viewTeam(d) {
   const team = me.team, T = C.TEAMS[team], order = orderOf(team);
   if (!sideOf(team)) return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>&nbsp;</span></div>
     <div class="card" style="margin-top:12px"><label style="margin-top:0">Is ${team} a boys’ or girls’ team?</label><div class="sides" style="--tc:${T.c}"><button data-myside="Boys">👦 Boys</button><button data-myside="Girls">👧 Girls</button></div>
-    <p class="note">The venues are given by this.</p></div>`;
-  if (!order.length) return `<div class="card">No route is set for ${esc(sideOf(team))}. Ask the head coordinator.</div>`;
+    </div>`;
+  if (!order.length) return `<div class="card">No route is set for ${team}. Ask the head coordinator.</div>`;
   const firstOpen = order.find(p => !FINAL.has(d.cell(team, p).s));
   const running = order.find(p => ['running', 'extra'].includes(d.cell(team, p).s));
   let cur = sel[team] && CFG().puzzles.some(p => p.id === sel[team]) ? sel[team] : (running || firstOpen || order[order.length - 1]);
   if (running && cur !== running && !FINAL.has(d.cell(team, cur).s) && d.cell(team, cur).s === 'none') cur = running;
   const idx = order.indexOf(cur), P = PZ(cur), c = d.cell(team, cur);
-  const steps = order.map((p, i) => { const s = d.cell(team, p).s; return `<button class="step ${p === cur ? 'on' : ''} s-${s}" data-sel="${p}"><i>${ICO[s] || i + 1}</i><span>${esc(PZ(p).venue || PZ(p).name)}</span></button>`; }).join('');
+  const steps = order.map((p, i) => { const s = d.cell(team, p).s; return `<button class="step ${p === cur ? 'on' : ''} s-${s}" data-sel="${p}"><i>${ICO[s] || i + 1}</i><span>${esc(PZ(p).venue || PZ(p).name)}</span><small>${esc(PZ(p).name)}</small></button>`; }).join('');
   const nxt = order.slice(idx + 1).find(p => !FINAL.has(d.cell(team, p).s)) || (idx < 0 ? firstOpen : null);
   const busy = nxt ? busyAt(d, PZ(nxt).venue, team) : [];
   const wait = busy.length ? `<div class="card busy"><b>⛔ Wait outside ${esc(PZ(nxt).venue)}</b><br>${busy.map(b => `<span class="dot" style="background:${C.TEAMS[b.t].c}"></span>${b.t}${sideOf(b.t) ? ' (' + sideOf(b.t) + ')' : ''} is still inside · up to ${mmssUp(END() - (now() - b.start))} left`).join('<br>')}<br><small>Go in only when they have left.</small></div>` : '';
@@ -339,7 +336,7 @@ function viewTeam(d) {
   const others = CFG().puzzles.filter(p => !p.hall && !order.includes(p.id));
   return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>${sideOf(team)} · ${order.filter(p => FINAL.has(d.cell(team, p).s)).length} of ${order.length} done</span></div>
   ${sideWarn(sideOf(team)) ? `<p class="warnl center">⚠ ${sideWarn(sideOf(team))}: tell the head coordinator</p>` : ''}
-  <div class="steps">${steps}</div>
+  <p class="note center steplbl">Tap the puzzle the team is at</p><div class="steps">${steps}</div>
   <div class="card pz" style="--tc:${T.c}">
     <div class="pzh"><small>${idx >= 0 ? 'Puzzle ' + (idx + 1) + ' of ' + order.length : 'Extra puzzle'} · ${esc(P.venue)}</small><h1>${esc(P.name)}</h1></div>
     ${control(d, team, cur)}
@@ -384,7 +381,7 @@ function viewScores(d) {
 }
 function viewSetup() {
   const K = draft || JSON.parse(JSON.stringify(CFG())); draft = K;
-  const opts = (v, list) => list.map(p => `<option value="${p.id}" ${p.id === v ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const opts = (v, list, ven) => list.map(p => `<option value="${p.id}" ${p.id === v ? 'selected' : ''}>${ven && p.venue ? esc(p.venue) + ' · ' : ''}${esc(p.name)}</option>`).join('');
   return `<h2>Puzzles</h2><div class="card">${K.puzzles.map((p, i) => `<div class="prow">
     <input data-f="name" data-i="${i}" value="${esc(p.name)}" placeholder="Puzzle name"><input data-f="venue" data-i="${i}" value="${esc(p.venue)}" placeholder="Venue"><label class="ck">×<input type="number" step="0.5" min="0" data-f="mult" data-i="${i}" value="${p.mult ?? 1}" style="width:56px;padding:8px"></label>
     <label class="ck"><input type="checkbox" data-f="hall" data-i="${i}" ${p.hall ? 'checked' : ''}> SH2 phone</label><button class="mini" data-delp="${i}">✖</button></div>`).join('')}
@@ -392,13 +389,14 @@ function viewSetup() {
     <p class="note">× = points multiplier for that puzzle (1 normal, 2 double, 0 not scored). “SH2 phone” = recorded by the Seminar Hall phone for all 4 teams (the hostage crossword).</p></div>
   <h2>Teams</h2><div class="card">${TEAMS.map(t => `<div class="orow"><span class="dot" style="background:${C.TEAMS[t].c}"></span><b>${t}</b>
     <div class="sides sm" style="--tc:${C.TEAMS[t].c}">${['Boys', 'Girls'].map(s => `<button class="${sides[t] === s ? 'sel' : ''}" data-aside="${t}|${s}">${s}</button>`).join('')}</div>
-    <small class="dim">${sides[t] ? 'route ' + (slotOf(t) + 1) : 'not chosen yet'}</small></div>`).join('')}
+    ${sides[t] ? '' : '<small class="dim">not chosen yet</small>'}</div>`).join('')}
     ${['Boys', 'Girls'].map(sideWarn).filter(Boolean).map(w => `<p class="warnl">⚠ ${w}</p>`).join('')}
     <p class="note">The team’s volunteer chooses this at login. A change here applies at once.</p></div>
-  <h2>Routes (Venue 1 → 2 → 3)</h2><div class="card">${['Boys', 'Girls'].flatMap(s => [0, 1].map(i => `<div class="orow"><b>${s} ${i + 1}</b>
-    ${(K.routes[s][i] || []).map((id, j) => `<select data-rt="${s}|${i}" data-j="${j}">${opts(id, K.puzzles.filter(p => !p.hall))}</select>`).join('')}
-    <button class="mini" data-radd="${s}|${i}">+</button>${(K.routes[s][i] || []).length ? `<button class="mini" data-rdel="${s}|${i}">−</button>` : ''}</div>`)).join('')}
-    <p class="note">Route 1 goes to the first boys’ (or girls’) team in the order Blue, Yellow, Red, Green; route 2 to the other.</p></div>
+  <h2>Routes (puzzle 1 → 2 → 3 → 4)</h2><div class="card">${TEAMS.map(t => `<div class="orow"><span class="dot" style="background:${C.TEAMS[t].c}"></span><b>${t}</b>
+    ${(K.routes[t] ||= []).map((id, j) => `<select data-rt="${t}" data-j="${j}">${opts(id, K.puzzles.filter(p => !p.hall), true)}</select>`).join('')}
+    <button class="mini" data-radd="${t}">+</button>${K.routes[t].length ? `<button class="mini" data-rdel="${t}">−</button>` : ''}</div>`).join('')}
+    ${routeWarn(K).map(w => `<p class="warnl">⚠ ${w}</p>`).join('')}
+    <p class="note">Each team’s volunteer sees this order. They can still tap a different puzzle if the team goes elsewhere.</p></div>
   <h2>Timer</h2><div class="card"><div class="grid3">
     <label>Main time (min)<input type="number" data-r="limitMin" value="${K.limitMin}"></label>
     <label>Extra time (min)<input type="number" data-r="extraMin" value="${K.extraMin}"></label>
@@ -564,15 +562,25 @@ function bind(d) {
   bindSetup();
   $$('#view input,#view textarea,#view select').forEach(el => el.addEventListener('blur', () => setTimeout(() => { if (deferred) render(); }, 50)));
 }
-const eachRoute = (K, f) => ['Boys', 'Girls'].forEach(s => K.routes[s] = [0, 1].map(i => f(K.routes[s][i] || [])));
+const eachRoute = (K, f) => TEAMS.forEach(t => K.routes[t] = f(K.routes[t] || []));
+// route problems: a puzzle missed or repeated, or two teams at the same venue at the same step
+function routeWarn(K) {
+  const rp = K.puzzles.filter(p => !p.hall), w = [], n = Math.max(0, ...TEAMS.map(t => (K.routes[t] || []).length));
+  for (const t of TEAMS) { const r = K.routes[t] || [], miss = rp.filter(p => !r.includes(p.id)), dup = r.filter((x, i) => r.indexOf(x) !== i);
+    if (miss.length) w.push(t + ' misses ' + miss.map(p => p.name).join(', '));
+    if (dup.length) w.push(t + ' repeats ' + [...new Set(dup)].map(id => K.puzzles.find(p => p.id === id)?.name || id).join(', ')); }
+  for (let j = 0; j < n; j++) { const at = {}; for (const t of TEAMS) { const v = K.puzzles.find(p => p.id === (K.routes[t] || [])[j])?.venue; if (v) (at[v] ||= []).push(t); }
+    for (const v in at) if (at[v].length > 1) w.push('Step ' + (j + 1) + ': ' + at[v].join(' and ') + ' both at ' + v); }
+  return w;
+}
 function bindSetup() {
   if (tab !== 'setup' || !draft) return;
   const K = draft, slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'puzzle').slice(0, 20);
   $$('[data-f]').forEach(el => el.oninput = el.onchange = () => { const p = K.puzzles[el.dataset.i]; if (el.type === 'checkbox') { p.hall = el.checked; eachRoute(K, r => r.filter(id => !K.puzzles.find(x => x.id === id)?.hall)); render(true); } else p[el.dataset.f] = el.dataset.f === 'mult' ? Number(el.value) : el.value; });
   $$('[data-delp]').forEach(b => b.onclick = () => { const p = K.puzzles[b.dataset.delp]; if (!confirm('Remove “' + p.name + '”? Its records are kept.')) return; K.puzzles.splice(b.dataset.delp, 1); eachRoute(K, r => r.filter(id => id !== p.id)); render(true); });
   $('#addp').onclick = () => { const name = prompt('Puzzle name'); if (!name) return; let id = slug(name), n = 2; while (K.puzzles.some(p => p.id === id)) id = slug(name).slice(0, 17) + '-' + n++; K.puzzles.push({ id, name, venue: '' }); render(true); };
-  const R = k => { const [s, i] = k.split('|'); return (K.routes[s][i] ||= []); };
-  $$('[data-rt]').forEach(s => s.onchange = () => { R(s.dataset.rt)[s.dataset.j] = s.value; });
+  const R = t => (K.routes[t] ||= []);
+  $$('[data-rt]').forEach(s => s.onchange = () => { R(s.dataset.rt)[s.dataset.j] = s.value; render(true); });
   $$('[data-radd]').forEach(b => b.onclick = () => { const r = R(b.dataset.radd), rp = K.puzzles.filter(p => !p.hall); if (!rp.length) return; r.push(rp.find(p => !r.includes(p.id))?.id || rp[0].id); render(true); });
   $$('[data-rdel]').forEach(b => b.onclick = () => { R(b.dataset.rdel).pop(); render(true); });
   $$('[data-aside]').forEach(b => b.onclick = async () => {

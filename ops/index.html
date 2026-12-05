@@ -50,7 +50,7 @@ nav button{position:relative}nav button.on::before{content:"";position:absolute;
 .steps{display:flex;gap:6px;margin:12px 0;overflow-x:auto}
 .step{flex:1;min-width:84px;background:var(--card);border:2px solid var(--line);border-radius:12px;color:var(--dim);padding:8px 4px;display:grid;justify-items:center;gap:2px;font:700 12px var(--sans);cursor:pointer}
 .step i{font-style:normal;font:900 16px var(--sans);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink)}
-.step span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.step span,.step small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.step small{font:600 10px var(--sans);opacity:.8}.steplbl{margin:10px 0 4px}
 .step.on{border-color:var(--ink);color:var(--ink)}
 .step.s-solved i{background:var(--ok);color:#04210f}.step.s-timeup i,.step.s-over i,.step.s-late i{background:var(--bad);color:#2a0004}
 .step.s-running i,.step.s-extra i{background:var(--am);color:#2a1f00}

@@ -49,7 +49,7 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 
 - Every volunteer opens the site **on good Wi-Fi**, enters their name, taps their team colour, then **Boys** or **Girls** (this gives the venues), Start. This also checks the phone’s clock.
   Then browser menu → **Add to Home screen**. Keep the phone charged; the screen stays on while the timer shows.
-- Head coordinator: ⚙ **Setup** → check each team’s Boys/Girls, the puzzle list and the 4 routes. Save.
+- Head coordinator: ⚙ **Setup** → check each team’s Boys/Girls, the puzzle list (Innovation Centre = Picture Restore, Library = Counting Code, EC Lab = Morse Lock, Digital Lab = Four Chips) and each team’s route of 4. Save. A ⚠ shows if a route misses a puzzle or puts two teams in one venue at once.
 - Rehearse with fake taps. Watch **Phones**: everyone should show ✓.
 - Then **Records → Wipe all records** (settings are kept). Unsent rehearsal taps are refused automatically.
 - **Records → Clear and restart** also clears one team or one puzzle (that timer starts fresh), messages, Boys/Girls, the settings, or everything at once.

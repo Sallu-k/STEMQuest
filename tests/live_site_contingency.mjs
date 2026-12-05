@@ -87,13 +87,13 @@ group = 'B scoring';
   await reset();
   await send([await ev('start', 'Blue', 'morse', t + 30000, { dev: 'phoneA' }), await ev('start', 'Blue', 'morse', t, { dev: 'phoneB' }), await ev('solved', 'Blue', 'morse', t + 4 * M)]);
   await A.reload(); await A.waitForTimeout(2500); await A.click('[data-tab=board]'); await A.waitForTimeout(300);
-  const cell = await A.evaluate(() => document.querySelectorAll('.board tr')[1].children[1].innerText.replace(/\n/g, ' '));
+  const cell = await A.evaluate(() => document.querySelectorAll('.board tr')[1].children[[...document.querySelectorAll('.board tr')[0].children].findIndex(h => h.textContent.includes('Morse'))].innerText.replace(/\n/g, ' '));
   ok('two phones tapped START → the earlier start is used', cell.includes('04:00'), cell);
 
   await reset();
   await send([await ev('start', 'Blue', 'morse', t), await ev('solved', 'Blue', 'morse', t + 6 * M, { src: 'puzzle' }), await ev('solved', 'Blue', 'morse', t + 6 * M + 20000)]);
   await A.reload(); await A.waitForTimeout(2500); await A.click('[data-tab=board]'); await A.waitForTimeout(300);
-  const c2 = await A.evaluate(() => document.querySelectorAll('.board tr')[1].children[1].innerText.replace(/\n/g, ' '));
+  const c2 = await A.evaluate(() => document.querySelectorAll('.board tr')[1].children[[...document.querySelectorAll('.board tr')[0].children].findIndex(h => h.textContent.includes('Morse'))].innerText.replace(/\n/g, ' '));
   ok('laptop and phone both report a solve → earlier time used', c2.includes('06:00'), c2);
 
   await reset();
@@ -200,13 +200,13 @@ group = 'D safeguards';
 {
   await reset(); await sides({ Blue: 'Boys', Yellow: 'Boys', Red: 'Girls', Green: 'Girls' });
   const t = Date.now() - 25 * M;
-  await send([await ev('start', 'Blue', 'morse', t), await ev('solved', 'Blue', 'morse', t + 5 * M), await ev('start', 'Blue', 'picture', t + 10 * M), await ev('solved', 'Blue', 'picture', t + 15 * M),
-    await ev('start', 'Green', 'chips', Date.now() - 2 * M)]);
-  const B = await page(); await loginTeam(B, 'Blue', 'Boys'); await B.click('[data-sel=picture]'); await B.waitForTimeout(500);
+  await send([await ev('start', 'Blue', 'picture', t), await ev('solved', 'Blue', 'picture', t + 5 * M), await ev('start', 'Blue', 'cipher', t + 10 * M), await ev('solved', 'Blue', 'cipher', t + 15 * M),
+    await ev('start', 'Green', 'morse', Date.now() - 2 * M)]);
+  const B = await page(); await loginTeam(B, 'Blue', 'Boys'); await B.click('[data-sel=cipher]'); await B.waitForTimeout(500);
   const txt = await B.textContent('main');
-  ok('next venue still occupied → "Wait outside" shows who is inside', txt.includes('Wait outside Digital Lab') && txt.includes('Green'), txt.slice(txt.indexOf('Wait'), txt.indexOf('Wait') + 90));
+  ok('next venue still occupied → "Wait outside" shows who is inside', txt.includes('Wait outside EC Lab') && txt.includes('Green'), txt.slice(txt.indexOf('Wait'), txt.indexOf('Wait') + 90));
   await B.screenshot({ path: SHOTS + '/d-busy.png' });
-  await send([await ev('solved', 'Green', 'chips', Date.now())]); await B.waitForTimeout(16500);
+  await send([await ev('solved', 'Green', 'morse', Date.now())]); await B.waitForTimeout(16500);
   ok('venue empties → warning goes away by itself', !(await B.textContent('main')).includes('Wait outside'));
   ok('team phone has no Board tab by default', !(await B.$('[data-tab=board]')));
   await A.goto(U); await A.waitForTimeout(1500); await A.click('[data-tab=setup]'); await A.waitForTimeout(300);

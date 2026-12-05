@@ -10,17 +10,19 @@ window.SQ = {
   },
   DEFAULT_CFG: {
     puzzles: [
-      { id: 'morse',     name: 'Morse Lock',       venue: 'Innovation Centre' },
-      { id: 'picture',   name: 'Picture Restore',  venue: 'Library' },
-      { id: 'chips',     name: 'Four Chips',       venue: 'Digital Lab' },
-      { id: 'cipher',    name: 'Counting Code',    venue: 'EC Lab' },
+      { id: 'picture',   name: 'Picture Restore',  venue: 'Innovation Centre' },   // pixel puzzle
+      { id: 'cipher',    name: 'Counting Code',    venue: 'Library' },
+      { id: 'morse',     name: 'Morse Lock',       venue: 'EC Lab' },
+      { id: 'chips',     name: 'Four Chips',       venue: 'Digital Lab' },         // gate puzzle
       { id: 'crossword', name: 'Mirza’s Crossword', venue: 'Seminar Hall 2', hall: true },
     ],
-    // routes (Venue 1 → 2 → 3), from STEMQUEST_context.md. The first boys' team (in the order Blue, Yellow, Red, Green)
-    // takes route 1, the other boys' team route 2; the same for the girls.
+    // each team's route (puzzle 1 → 2 → 3 → 4). Every team does all 4; at each step no two teams share a venue.
+    // The head coordinator changes these in ⚙ Setup.
     routes: {
-      Boys:  [['morse', 'picture', 'chips'], ['picture', 'morse', 'cipher']],
-      Girls: [['chips', 'cipher', 'morse'], ['cipher', 'chips', 'picture']],
+      Blue:   ['picture', 'cipher', 'morse', 'chips'],
+      Yellow: ['cipher', 'morse', 'chips', 'picture'],
+      Red:    ['morse', 'chips', 'picture', 'cipher'],
+      Green:  ['chips', 'picture', 'cipher', 'morse'],
     },
     limitMin: 10,               // main time
     extraMin: 2,                // extra time for everyone, then time up
@@ -36,5 +38,5 @@ window.SQ = {
     tiebreak: 'solved,time',    // final table, after total points: 'solved,time' · 'time' · 'hints,time' · 'none'
   },
   UNDO_MS: 30e3,                // a volunteer can undo their own tap for 30 s
-  ROOM2PZ: { IC: 'morse', LIB: 'picture', DL: 'chips', AL: 'cipher', EC: 'cipher', HALL: 'crossword' },   // older laptop pages
+  ROOM2PZ: { IC: 'picture', LIB: 'cipher', EC: 'morse', DL: 'chips', HALL: 'crossword' },   // older laptop pages
 };
