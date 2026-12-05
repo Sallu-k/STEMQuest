@@ -97,9 +97,11 @@ async function sync() {
     online = false; lastErr = e.status === 401 ? 'PIN changed: log out and in again' : (e.status === 503 ? e.message : '');
   } finally {
     busy = false; save(); render();
-    clearTimeout(timer); timer = setTimeout(sync, soon ? 300 : online ? (queue.length ? 1500 : 5000) : 8000); soon = false;
+    clearTimeout(timer); timer = setTimeout(sync, soon ? 300 : !online ? 8000 : queue.length ? 1500 : document.hidden ? 60000 : anyRunning() ? 5000 : 15000); soon = false;
   }
 }
+// poll every 5 s while any timer runs, 15 s otherwise, 60 s when the screen is off (keeps the free database limit safe)
+const anyRunning = () => Object.values(known).some(e => e.type === 'start' && now() - e.t < END() + 60e3);
 addEventListener('online', () => sync());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
@@ -132,17 +134,17 @@ function derive() {
     if (e.type === 'undo') { const r = known[e.ref]; if (r && r.dev === e.dev && e.t - r.t <= C.UNDO_MS + 5e3) dead.add(e.ref); }
   }
   const cells = {};
-  const blank = (t, p) => ({ team: t, pz: p, start: null, solved: null, timeup: null, hints: 0, src: '' });
+  const blank = (t, p) => ({ team: t, pz: p, start: null, solved: null, timeup: null, hints: 0, hintT: [], src: '' });
   for (const e of list) {
     if (dead.has(e.id) || !e.team || !['start', 'solved', 'hint', 'timeup'].includes(e.type)) continue;
     const p = pzOf(e), c = cells[e.team + '|' + p] ||= blank(e.team, p);
     if (e.type === 'start' && c.start == null) c.start = e.t;
     if (e.type === 'solved' && (c.solved == null || e.t < c.solved)) { c.solved = e.t; c.src = e.src || 'phone'; }   // earliest solve counts (phone or puzzle laptop)
     if (e.type === 'timeup' && c.timeup == null) c.timeup = e.t;
-    if (e.type === 'hint') c.hints++;
+    if (e.type === 'hint') c.hintT.push(e.t);
   }
   const msgs = list.filter(e => e.type === 'msg' && !dead.has(e.id));
-  const cell = (t, p) => { const c = cells[t + '|' + p] || blank(t, p); return { ...c, ...statusOf(c) }; };
+  const cell = (t, p) => { const c = cells[t + '|' + p] || blank(t, p); c.hints = c.hintT.filter(h => c.solved == null || h <= c.solved).length; return { ...c, ...statusOf(c) }; };   // a hint after the solve cannot have helped: not counted
   return { list, dead, msgs, cell };
 }
 function scores(d) {
@@ -283,6 +285,9 @@ function bindLogin() {
   };
 }
 
+// teams whose timer is running at a venue (so another team must wait outside: venues are never shared)
+const busyAt = (d, venue, except) => !venue ? [] : TEAMS.filter(t => t !== except).flatMap(t => CFG().puzzles.filter(p => !p.hall && p.venue === venue)
+  .map(p => ({ t, c: d.cell(t, p.id) })).filter(x => ['running', 'extra'].includes(x.c.s)).map(x => ({ t, start: x.c.start })));
 function viewTeam(d) {
   const team = me.team, T = C.TEAMS[team], order = orderOf(team);
   if (!sideOf(team)) return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>&nbsp;</span></div>
@@ -296,7 +301,9 @@ function viewTeam(d) {
   const idx = order.indexOf(cur), P = PZ(cur), c = d.cell(team, cur);
   const steps = order.map((p, i) => { const s = d.cell(team, p).s; return `<button class="step ${p === cur ? 'on' : ''} s-${s}" data-sel="${p}"><i>${ICO[s] || i + 1}</i><span>${esc(PZ(p).venue || PZ(p).name)}</span></button>`; }).join('');
   const nxt = order.slice(idx + 1).find(p => !FINAL.has(d.cell(team, p).s)) || (idx < 0 ? firstOpen : null);
-  const after = FINAL.has(c.s) ? (nxt ? `<button class="btn next" data-sel="${nxt}">Next: ${esc(PZ(nxt).venue)} · ${esc(PZ(nxt).name)} →</button>`
+  const busy = nxt ? busyAt(d, PZ(nxt).venue, team) : [];
+  const wait = busy.length ? `<div class="card busy"><b>⛔ Wait outside ${esc(PZ(nxt).venue)}</b><br>${busy.map(b => `<span class="dot" style="background:${C.TEAMS[b.t].c}"></span>${b.t}${sideOf(b.t) ? ' (' + sideOf(b.t) + ')' : ''} is still inside · up to ${mmssUp(END() - (now() - b.start))} left`).join('<br>')}<br><small>Go in only when they have left.</small></div>` : '';
+  const after = FINAL.has(c.s) ? (nxt ? `${wait}<button class="btn next" data-sel="${nxt}">Next: ${esc(PZ(nxt).venue)} · ${esc(PZ(nxt).name)} →</button>`
     : `<div class="card center doneall">🏁 All puzzles done.<br><small>Walk the team back to Seminar Hall 2.</small></div>`) : '';
   const others = CFG().puzzles.filter(p => !p.hall && !order.includes(p.id));
   return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>${sideOf(team)} · ${order.filter(p => FINAL.has(d.cell(team, p).s)).length} of ${order.length} done</span></div>
@@ -364,7 +371,9 @@ function viewSetup() {
   <h2>Timer</h2><div class="card"><div class="grid3">
     <label>Main time (min)<input type="number" data-r="limitMin" value="${K.limitMin}"></label>
     <label>Extra time (min)<input type="number" data-r="extraMin" value="${K.extraMin}"></label>
-    <label>Grace after time up (s)<input type="number" data-r="graceSec" value="${K.graceSec}"></label></div></div>
+    <label>Grace after time up (s)<input type="number" data-r="graceSec" value="${K.graceSec}"></label></div>
+    <label class="ck" style="margin-top:12px"><input type="checkbox" data-r="showBoard" ${K.showBoard ? 'checked' : ''}> Team and SH2 phones can see the live board</label>
+    <p class="note">Off by default: teams carry these phones, and the imposter’s Shadow-card solve would show on the board.</p></div>
   <h2>Scoring</h2><div class="card"><div class="grid3">
     <label>Points by place (1st, 2nd, …)<input data-r="points" value="${K.points.join(', ')}"></label>
     <label>Rank solves<select data-r="rankBy"><option value="all" ${K.rankBy === 'all' ? 'selected' : ''}>across all teams</option><option value="side" ${K.rankBy === 'side' ? 'selected' : ''}>boys and girls separately</option></select></label>
@@ -436,7 +445,7 @@ function render(force) {
   if (!me) { $('#hdr').innerHTML = ''; $('#nav').innerHTML = ''; $('#view').innerHTML = viewLogin(); bindLogin(); bindCommon(); return; }
   const d = derive();
   const tabs = me.role === 'admin' ? [['board', '▦', 'Board'], ['scores', '🏆', 'Scores'], ['setup', '⚙', 'Setup'], ['log', '☰', 'Records'], ['devices', '📱', 'Phones'], ['msgs', '✉', 'Msgs']]
-    : [['main', '⏱', me.role === 'hall' ? 'SH2' : 'Timer'], ['board', '▦', 'Board'], ['msgs', '✉', 'Msgs']];
+    : [['main', '⏱', me.role === 'hall' ? 'SH2' : 'Timer'], ...(CFG().showBoard ? [['board', '▦', 'Board']] : []), ['msgs', '✉', 'Msgs']];
   if (!tab || !tabs.some(t => t[0] === tab)) tab = tabs[0][0];
   const st = queue.length ? `<span class="chip wait">⏳ ${queue.length}</span>` : online ? '<span class="chip ok">● Live</span>' : '<span class="chip off">○ Offline</span>';
   const where = me.role === 'admin' ? 'Head coordinator' : me.role === 'hall' ? 'Seminar Hall 2' : me.team + ' team';
@@ -539,7 +548,7 @@ function bindSetup() {
     try { sides = (await api('POST', '/api/side', { team: t, side })).side; save(); toast(t + ': ' + (side || 'not chosen')); render(true); }
     catch (e) { toast(e.status ? 'Not saved: ' + e.message : 'No connection: not saved'); }
   });
-  $$('[data-r]').forEach(el => el.oninput = el.onchange = () => { const f = el.dataset.r; K[f] = f === 'points' ? el.value.split(/[ ,]+/).filter(Boolean).map(Number) : el.tagName === 'SELECT' ? el.value : Number(el.value); });
+  $$('[data-r]').forEach(el => el.oninput = el.onchange = () => { const f = el.dataset.r; K[f] = f === 'points' ? el.value.split(/[ ,]+/).filter(Boolean).map(Number) : el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : Number(el.value); });
   $('#undocfg').onclick = () => { draft = null; render(true); };
   $('#savecfg').onclick = async () => {
     if (!Array.isArray(K.points) || !K.points.length || K.points.length > 8 || K.points.some(isNaN)) return toast('Points by place: give 1 to 8 numbers, e.g. 15, 12, 10, 7');

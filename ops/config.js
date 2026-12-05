@@ -32,6 +32,7 @@ window.SQ = {
     hint: -1,                   // per hint
     freeHints: 0,               // hints per puzzle that cost nothing
     graceSec: 10,               // a SOLVED tap this long after time up still counts (reaction time)
+    showBoard: false,           // team and SH2 phones see the live board (off: the imposter's Shadow-card solve would show)
     tiebreak: 'solved,time',    // final table, after total points: 'solved,time' · 'time' · 'hints,time' · 'none'
   },
   UNDO_MS: 30e3,                // a volunteer can undo their own tap for 30 s

@@ -62,6 +62,8 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 | SH2 volunteer | **▶ Start all teams now** when the crossword is handed out, then SOLVED / hint per team. |
 | Head coordinator | Board, Scores; fixes mistakes in **Records**; 📺 **Big screen** on the projector. |
 
+- If the next venue still has a team inside, the phone shows **⛔ Wait outside** with who is inside. Wait; the timer only starts at handover.
+- Team and SH2 phones do not show the board (setting in ⚙ Setup), so teams cannot read other teams’ times.
 - Big taps need **two taps**. A volunteer can **undo** their own tap for 30 s; after that only the head coordinator can cross it out.
 - Nothing is ever deleted. Crossed-out records stay visible.
 - If a phone dies: log in on any other phone as the **same team**. Everything recorded so far appears.

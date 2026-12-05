@@ -22,7 +22,7 @@ function validate(c) {
     limitMin: num(c.limitMin, 1, 60, 10), extraMin: num(c.extraMin, 0, 30, 2),
     points: pts.length ? pts : [15, 12, 10, 7], unfinished: num(c.unfinished, -100, 100, 5), hint: num(c.hint, -20, 20, -1),
     rankBy: c.rankBy === 'side' ? 'side' : 'all', tieSec: num(c.tieSec, 0, 60, 1), extraPenalty: num(c.extraPenalty, 0, 100, 0),
-    freeHints: num(c.freeHints, 0, 10, 0), graceSec: num(c.graceSec, 0, 120, 10),
+    freeHints: num(c.freeHints, 0, 10, 0), graceSec: num(c.graceSec, 0, 120, 10), showBoard: c.showBoard === true,
     tiebreak: ['solved,time', 'time', 'hints,time', 'none'].includes(c.tiebreak) ? c.tiebreak : 'solved,time',
     v: Date.now(),
   };
