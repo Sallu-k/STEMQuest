@@ -25,7 +25,10 @@ let sides = get('sides') || {};          // Boys / Girls per team colour, from t
 let next = get('next') || 0, epoch = get('epoch') ?? 0, lastOk = get('lastOk') || 0, seenMsg = get('seenMsg') || 0;
 let clSel = { t: '', p: '' };             // Records → Clear timers: chosen team and puzzle
 let online = false, devices = [], tab = null, sel = get('sel') || {}, armed = null, lastErr = '', draft = null;
+let beeped = get('beeped') || {};          // which 10:00 / 12:00 alarms already rang
 const now = () => Date.now() + clock.off;
+// new session (records wiped): forget everything this phone remembered from the old one, not just the records
+const forgetSession = () => { known = {}; next = 0; sel = {}; beeped = {}; put('beeped', beeped); };
 const save = () => { put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); put('sides', sides); };
 
 /* ---------------- settings ---------------- */
@@ -79,15 +82,16 @@ async function sync() {
     }
     const t0 = Date.now(), g = await api('GET', '/api/events?after=' + next);
     tick(g.now, t0, Date.now());
+    const prevSides = sides;
     if (g.side) { if (me.role === 'team' && me.side && sides[me.team] === me.side && g.side[me.team] && g.side[me.team] !== me.side) { me.side = g.side[me.team]; put('me', me); toast(me.team + ' is now marked ' + me.side + ' by the head coordinator'); } sides = g.side; }
     if (g.cfg === null && cfg) { cfg = null; draft = null; toast('Settings reset to the defaults'); }
-    if (g.side && me.role === 'team' && me.side && !get('sidePending') && sides[me.team] && !g.side[me.team]) { me.side = ''; put('me', me); toast('Choose Boys or Girls again'); }
+    if (g.side && me.role === 'team' && me.side && !get('sidePending') && prevSides[me.team] && !g.side[me.team]) { me.side = ''; put('me', me); toast('Choose Boys or Girls again'); }
     if (g.cfg && (!cfg || g.cfg.v !== cfg.v)) { cfg = g.cfg; if (!draft) toast('Puzzle settings updated'); }
     if (g.reset || g.epoch !== epoch) {           // admin wiped the rehearsal data: start again from a clean slate
       const fresh = g.epoch !== epoch;
       epoch = g.epoch; put('epochSeen', epoch);
       queue = queue.filter(e => e.ep === epoch);
-      known = {}; queue.forEach(e => known[e.id] = { ...e, local: 1 });
+      forgetSession(); queue.forEach(e => known[e.id] = { ...e, local: 1 });
       if (fresh && !g.reset) { next = 0; online = true; soon = true; return; }
     }
     g.events.forEach(e => known[e.id] = e);
@@ -274,7 +278,7 @@ function bindLogin() {
       if (me.role === 'team') put('sidePending', true);
       put('me', me); pick.name = name; put('pick', pick);
       await measureClock();
-      if (get('epochSeen') !== epoch) { known = {}; next = 0; }
+      if (get('epochSeen') !== epoch) forgetSession();
       put('epochSeen', epoch);
       tab = null; save(); toast('Clock checked · phone is ' + Math.abs(clock.off / 1000).toFixed(1) + ' s ' + (clock.off > 0 ? 'slow' : 'fast'));
       render(true); sync();
@@ -514,13 +518,13 @@ function bind(d) {
   const fr = $('#fullreset');
   if (fr) fr.onclick = async () => {
     if (prompt('Full restart: wipes records, messages, Boys/Girls and settings for everyone. Type RESET to confirm.') !== 'RESET') return;
-    try { await clearSides(); await clearCfg(); const r = await api('POST', '/api/reset', { confirm: 'RESET' }); epoch = r.epoch; known = {}; queue = []; next = 0; put('epochSeen', epoch); save(); toast('Everything restarted'); sync(); }
+    try { await clearSides(); await clearCfg(); const r = await api('POST', '/api/reset', { confirm: 'RESET' }); epoch = r.epoch; forgetSession(); queue = []; put('epochSeen', epoch); save(); toast('Everything restarted'); sync(); }
     catch (e) { toast('Could not restart: ' + e.message); }
   };
   const rs = $('#reset');
   if (rs) rs.onclick = async () => {
     if (prompt('This wipes every record for everyone. Type RESET to confirm.') !== 'RESET') return;
-    try { const r = await api('POST', '/api/reset', { confirm: 'RESET' }); epoch = r.epoch; known = {}; queue = []; next = 0; put('epochSeen', epoch); save(); toast('All records wiped'); sync(); }
+    try { const r = await api('POST', '/api/reset', { confirm: 'RESET' }); epoch = r.epoch; forgetSession(); queue = []; put('epochSeen', epoch); save(); toast('All records wiped'); sync(); }
     catch (e) { toast('Could not wipe: ' + e.message); }
   };
   const bs = $('#bigscreen'); if (bs) bs.onclick = () => { location.hash = 'screen'; render(true); document.documentElement.requestFullscreen?.().catch(() => { }); };
@@ -569,7 +573,6 @@ let toastT;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
 
 // alarm when main time ends and when extra time ends (team phones and SH2)
-let beeped = get('beeped') || {};
 function alarm(kind) {
   navigator.vibrate?.(kind === 'over' ? [400, 150, 400, 150, 400] : [250, 120, 250]);
   try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = kind === 'over' ? 520 : 880; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); o.stop(a.currentTime + (kind === 'over' ? 1.2 : .5)); } catch { }
