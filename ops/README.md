@@ -53,6 +53,7 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 - Rehearse with fake taps. Watch **Phones**: everyone should show ✓.
 - Then **Records → Wipe all records** (settings are kept). Unsent rehearsal taps are refused automatically.
 - **Records → Clear and restart** also clears one team or one puzzle (that timer starts fresh), messages, Boys/Girls, the settings, or everything at once.
+- **☠ Full restart** is an order kept on the server: every other phone wipes everything it stored (records, settings, open puzzle, Boys/Girls, login) and goes back to the login screen. A phone that is off or has no signal does it the moment it reconnects, and it is not listed under Phones again until it has. Volunteers then log in again. It asks for the **wipe code: 1234** (change it with the Vercel environment variable `WIPE_CODE`).
 
 ## On the day
 
@@ -66,6 +67,7 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 - Team and SH2 phones do not show the board (setting in ⚙ Setup), so teams cannot read other teams’ times.
 - Big taps need **two taps**. A volunteer can **undo** their own tap for 30 s; after that only the head coordinator can cross it out.
 - Nothing is ever deleted. Crossed-out records stay visible.
+- Old scores or timers stuck on one phone: tap **🧹** (top bar, or on the login screen) → it forgets everything it saved and its copy of the app, then you log in again. Records on the server are not touched. It warns first if taps are not uploaded yet.
 - If a phone dies: log in on any other phone as the **same team**. Everything recorded so far appears.
 - If the laptop and the phone both record a solve, the **earlier** time counts.
 - Paper slips stay the backup. If they disagree, enter the paper time in **Records → Add a correction**.

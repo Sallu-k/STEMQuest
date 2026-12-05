@@ -29,7 +29,32 @@ let beeped = get('beeped') || {};          // which 10:00 / 12:00 alarms already
 const now = () => Date.now() + clock.off;
 // new session (records wiped): forget everything this phone remembered from the old one, not just the records
 const forgetSession = () => { known = {}; next = 0; sel = {}; beeped = {}; put('beeped', beeped); };
-const save = () => { put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); put('sides', sides); };
+// Full restart by the head coordinator: wipe EVERYTHING this phone stored (records, settings, open puzzle, Boys/Girls,
+// login) and go back to the login screen. The order is kept on the server, so a phone that was off or had no signal
+// does this as soon as it reconnects. Only the phone's own id is kept.
+let fullSeen = get('fullSeen'), wiping = false;
+function obeyFull(f) {
+  if (typeof f !== 'number') return false;
+  if (f <= (fullSeen || 0)) { if (fullSeen == null) { fullSeen = f; put('fullSeen', f); } return false; }
+  wiping = true;
+  Object.keys(localStorage).filter(k => k.startsWith('sqo.') && k !== 'sqo.dev').forEach(k => localStorage.removeItem(k));
+  put('fullSeen', f);
+  setTimeout(() => location.reload(), 50);
+  return true;
+}
+// 🧹 Clear this phone: the volunteer's own button. Removes everything this site stored on this phone, plus its saved
+// copy of the app, then reloads. The records on the server are not touched; anything real comes back from there.
+async function wipeThisPhone() {
+  if (queue.length && !confirm(queue.length + ' taps on this phone are not uploaded yet and will be LOST. Clear anyway?')) return;
+  if (!confirm('Clear this phone? It forgets everything it saved (scores, timers, settings, login) and asks you to log in again.')) return;
+  wiping = true;
+  Object.keys(localStorage).filter(k => k.startsWith('sqo.') && k !== 'sqo.dev' && k !== 'sqo.fullSeen').forEach(k => localStorage.removeItem(k));
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch { }
+  try { for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister(); } catch { }
+  location.reload();
+}
+document.addEventListener('click', e => { const a = e.target.closest?.('[data-wipe]'); if (a) { e.preventDefault(); wipeThisPhone(); } });
+const save = () => { if (wiping) return; put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); put('sides', sides); };
 
 /* ---------------- settings ---------------- */
 const CFG = () => { const c = cfg || C.DEFAULT_CFG; for (const k in C.DEFAULT_CFG) if (c[k] === undefined) c[k] = JSON.parse(JSON.stringify(C.DEFAULT_CFG[k])); return c; };
@@ -63,25 +88,27 @@ function tick(server, t0, t1) {
 }
 async function measureClock() {
   clock = { off: 0, rtt: 9e9, at: 0 };
-  for (let i = 0; i < 5; i++) { const t0 = Date.now(); const r = await api('GET', '/api/time'); tick(r.now, t0, Date.now()); epoch = r.epoch; }
+  for (let i = 0; i < 5; i++) { const t0 = Date.now(); const r = await api('GET', '/api/time'); tick(r.now, t0, Date.now()); epoch = r.epoch; if (typeof r.full === 'number') { if (r.full > (fullSeen || 0)) { forgetSession(); queue = []; sides = {}; cfg = null; } fullSeen = r.full; put('fullSeen', r.full); } }
 }
 
 let busy = false, lastBeat = 0, timer = null, soon = false;
 async function sync() {
-  if (busy || !me) return;
+  if (busy || !me || wiping) return;
   busy = true;
   try {
     if (me.role === 'team' && me.side && get('sidePending')) { const r = await api('POST', '/api/side', { team: me.team, side: me.side }); sides = r.side; put('sidePending', null); }
     if (queue.length || Date.now() - lastBeat > 30e3) {
       const batch = queue.slice(0, 100), t0 = Date.now();
-      const r = await api('POST', '/api/events', { events: batch, device: { id: dev, by: me.name, role: me.role, room: me.team || (me.role === 'hall' ? 'SH2' : ''), off: Math.round(clock.off), pending: queue.length - batch.length } });
+      const r = await api('POST', '/api/events', { events: batch, device: { id: dev, full: fullSeen || 0, by: me.name, role: me.role, room: me.team || (me.role === 'hall' ? 'SH2' : ''), off: Math.round(clock.off), pending: queue.length - batch.length } });
       tick(r.now, t0, Date.now()); lastBeat = Date.now();
+      if (obeyFull(r.full)) return;
       const done = new Set([...r.ok, ...r.bad.map(b => b.id)]);
       r.bad.forEach(b => { delete known[b.id]; toast('Not saved: ' + b.err); });
       queue = queue.filter(e => !done.has(e.id));
     }
     const t0 = Date.now(), g = await api('GET', '/api/events?after=' + next);
     tick(g.now, t0, Date.now());
+    if (obeyFull(g.full)) return;
     const prevSides = sides;
     if (g.side) { if (me.role === 'team' && me.side && sides[me.team] === me.side && g.side[me.team] && g.side[me.team] !== me.side) { me.side = g.side[me.team]; put('me', me); toast(me.team + ' is now marked ' + me.side + ' by the head coordinator'); } sides = g.side; }
     if (g.cfg === null && cfg) { cfg = null; draft = null; toast('Settings reset to the defaults'); }
@@ -258,7 +285,7 @@ function viewLogin() {
   <button class="btn go" id="lgo">Start</button>
   <p class="note">Do this once on good Wi-Fi before the event. It also checks your phone’s clock.</p>
   <p class="note" id="lerr" style="color:var(--bad)"></p></div>
-  <p class="note center"><a href="#" data-files>📁 Puzzle files</a></p>`;
+  <p class="note center"><a href="#" data-files>📁 Puzzle files</a> &nbsp;·&nbsp; <a href="#" data-wipe>🧹 Clear this phone</a></p>`;
 }
 function bindLogin() {
   const pick = get('pick') || {};
@@ -455,7 +482,7 @@ function render(force) {
   const where = me.role === 'admin' ? 'Head coordinator' : me.role === 'hall' ? 'Seminar Hall 2' : me.team + ' team';
   const tc = me.role === 'team' ? C.TEAMS[me.team].c : 'var(--acc)';
   $('#hdr').innerHTML = `<span class="mark" style="background:${tc}"></span><div class="who"><b>${esc(where)}</b><small>${esc(me.name)} · synced ${ago(lastOk)}${lastErr ? ' · ' + esc(lastErr) : ''}</small></div>
-    <a href="#" data-files class="hbtn" title="Puzzle files">📁</a><span id="clock">${hms(now())}</span>${st}<a href="#" id="logout" class="swbtn" title="Log out / change team">Switch</a>`;
+    <a href="#" data-files class="hbtn" title="Puzzle files">📁</a><span id="clock">${hms(now())}</span>${st}<a href="#" data-wipe class="hbtn" title="Clear this phone (old scores or timers stuck)">🧹</a><a href="#" id="logout" class="swbtn" title="Log out / change team">Switch</a>`;
   $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}"><i>${i}</i>${l}</button>`).join('');
   document.body.classList.toggle('screen', location.hash.startsWith('#screen'));
   if (location.hash.startsWith('#screen')) { $('#view').innerHTML = viewScreen(d); paintRings(); $('#exitscr').onclick = e => { e.preventDefault(); location.hash = ''; document.exitFullscreen?.().catch(() => { }); render(true); }; return; }
@@ -517,8 +544,9 @@ function bind(d) {
   if (clc) clc.onclick = () => two('clc', async () => { try { await clearCfg(); toast('Settings back to the defaults'); render(true); } catch (e) { toast('Not reset: ' + e.message); } });
   const fr = $('#fullreset');
   if (fr) fr.onclick = async () => {
-    if (prompt('Full restart: wipes records, messages, Boys/Girls and settings for everyone. Type RESET to confirm.') !== 'RESET') return;
-    try { await clearSides(); await clearCfg(); const r = await api('POST', '/api/reset', { confirm: 'RESET' }); epoch = r.epoch; forgetSession(); queue = []; put('epochSeen', epoch); save(); toast('Everything restarted'); sync(); }
+    const code = prompt('Full restart: wipes records, messages, Boys/Girls and settings, and wipes and logs out every other phone (phones that are off do it when they reconnect). Enter the wipe code to confirm.');
+    if (code == null || code === '') return;
+    try { const r = await api('POST', '/api/reset', { confirm: 'RESET', full: true, code: code.trim() }); await clearSides(); await clearCfg(); epoch = r.epoch; forgetSession(); queue = []; put('epochSeen', epoch); fullSeen = r.full; put('fullSeen', r.full); sides = {}; save(); toast('Everything restarted · every other phone wipes itself and logs out'); sync(); }
     catch (e) { toast('Could not restart: ' + e.message); }
   };
   const rs = $('#reset');

@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   const role = roleOf(req);
   if (!role) return res.status(401).json({ error: 'Wrong PIN' });
   try {
-    const now = Date.now(), epoch = await store.epoch();
+    const now = Date.now(), epoch = await store.epoch(), full = await store.full();
     if (req.method === 'POST') {
       const b = body(req), list = Array.isArray(b.events) ? b.events.slice(0, 200) : [];
       const ok = [], bad = [], items = [];
@@ -41,15 +41,16 @@ export default async function handler(req, res) {
       }
       await store.addMany(items);
       const d = b.device;
-      if (d && typeof d.id === 'string') await store.setDev(d.id.slice(0, 64), JSON.stringify({ ...clean(d), id: d.id.slice(0, 64), role: String(d.role || role).slice(0, 20), room: String(d.room || '').slice(0, 10), off: Number(d.off) || 0, pending: Number(d.pending) || 0, seen: now }));
-      return res.status(200).json({ ok, bad, now, epoch });
+      // a phone that has not wiped itself after a full restart is not listed again under Phones
+      if (d && typeof d.id === 'string' && (Number(d.full) || 0) >= full) await store.setDev(d.id.slice(0, 64), JSON.stringify({ ...clean(d), id: d.id.slice(0, 64), role: String(d.role || role).slice(0, 20), room: String(d.room || '').slice(0, 10), off: Number(d.off) || 0, pending: Number(d.pending) || 0, seen: now }));
+      return res.status(200).json({ ok, bad, now, epoch, full });
     }
     let after = Math.max(0, parseInt(req.query.after, 10) || 0);
     const len = await store.len();
     const reset = after > len;
     if (reset) after = 0;
     const raw = after < len ? await store.range(after) : [];
-    const out = { events: raw.map(s => JSON.parse(s)), next: after + raw.length, reset, epoch, now: Date.now() };
+    const out = { events: raw.map(s => JSON.parse(s)), next: after + raw.length, reset, epoch, full, now: Date.now() };
     const cfg = await store.getCfg(); out.cfg = cfg ? JSON.parse(cfg) : null;
     out.side = await store.getSide();
     if (role === 'admin') out.devices = (await store.devs()).map(s => JSON.parse(s));
