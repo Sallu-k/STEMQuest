@@ -31,6 +31,8 @@ const redis = {
   // boys or girls per team colour: also kept when records are wiped
   getSide: async () => { const a = await cmd(['HGETALL', K.side]) || []; const o = {}; for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; return o; },
   setSide: (team, side) => side ? cmd(['HSET', K.side, team, side]) : cmd(['HDEL', K.side, team]),
+  delCfg: () => cmd(['DEL', K.cfg]),
+  clearSide: () => cmd(['DEL', K.side]),
 };
 
 const m = { ev: new Map(), log: [], dev: new Map(), epoch: 0, cfg: null, side: {} };
@@ -46,6 +48,8 @@ const memory = {
   setCfg: async json => { m.cfg = json; },
   getSide: async () => ({ ...m.side }),
   setSide: async (team, side) => { if (side) m.side[team] = side; else delete m.side[team]; },
+  delCfg: async () => { m.cfg = null; },
+  clearSide: async () => { m.side = {}; },
 };
 
 export const configured = !!(URL_ && TOKEN);

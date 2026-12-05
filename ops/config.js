@@ -24,11 +24,16 @@ window.SQ = {
     },
     limitMin: 10,               // main time
     extraMin: 2,                // extra time for everyone, then time up
-    points: [15, 12, 10, 7],    // per puzzle, by solve time across all teams
+    points: [15, 12, 10, 7],    // per puzzle, by solve time (1st, 2nd, ...)
+    rankBy: 'all',              // 'all' = rank across all teams · 'side' = boys and girls ranked separately
+    tieSec: 1,                  // solves within the same N seconds share the higher place (0 = exact time)
+    extraPenalty: 0,            // points taken off a solve made in extra time
     unfinished: 5,              // started but not solved
     hint: -1,                   // per hint
+    freeHints: 0,               // hints per puzzle that cost nothing
+    graceSec: 10,               // a SOLVED tap this long after time up still counts (reaction time)
+    tiebreak: 'solved,time',    // final table, after total points: 'solved,time' · 'time' · 'hints,time' · 'none'
   },
   UNDO_MS: 30e3,                // a volunteer can undo their own tap for 30 s
-  GRACE_MS: 10e3,               // a SOLVED tap up to 10 s after time up still counts (reaction time)
   ROOM2PZ: { IC: 'morse', LIB: 'picture', DL: 'chips', AL: 'cipher', EC: 'cipher', HALL: 'crossword' },   // older laptop pages
 };

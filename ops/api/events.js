@@ -50,7 +50,7 @@ export default async function handler(req, res) {
     if (reset) after = 0;
     const raw = after < len ? await store.range(after) : [];
     const out = { events: raw.map(s => JSON.parse(s)), next: after + raw.length, reset, epoch, now: Date.now() };
-    const cfg = await store.getCfg(); if (cfg) out.cfg = JSON.parse(cfg);
+    const cfg = await store.getCfg(); out.cfg = cfg ? JSON.parse(cfg) : null;
     out.side = await store.getSide();
     if (role === 'admin') out.devices = (await store.devs()).map(s => JSON.parse(s));
     res.status(200).json(out);

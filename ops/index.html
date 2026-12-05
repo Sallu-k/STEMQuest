@@ -15,7 +15,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80
 header:empty{display:none}
 header .mark{width:6px;align-self:stretch;border-radius:4px}
 header .who{flex:1;min-width:0}
-header b{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+header b{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header small{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .hbtn{color:var(--dim);text-decoration:none;font-size:18px;padding:4px}
 #clock{font:700 16px var(--mono)}
@@ -107,7 +107,7 @@ td.total,.total{font:900 20px var(--sans)}
 .mini-card{margin-bottom:8px;padding:10px 12px}.rk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rk span{border-left:4px solid var(--tc);background:var(--card2);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700}
 
 /* setup */
-.prow{display:grid;grid-template-columns:1.2fr 1fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.prow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.prow>input{flex:1 1 40%;min-width:0}
 .ck{display:flex;gap:4px;align-items:center;font-size:12px;margin:0;white-space:nowrap}.ck input{width:auto}
 .orow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.orow b{min-width:58px}.orow select{width:auto;flex:1;min-width:120px;padding:8px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.grid3 label{margin:0}

@@ -18,6 +18,7 @@ Every tap is saved on the phone at once, with a corrected clock time, and upload
 | Not solved | **5** (time up, or the team gives up) |
 | Hint | **−1** each |
 | Order of the final table | total points, then puzzles solved, then less total time |
+| Also in Setup | points by place (any number of places), rank boys and girls separately, tie window, extra-time penalty, free hints, grace time, × points per puzzle |
 
 A SOLVED tap up to 10 s after time up still counts (reaction time). Later than that, the phone refuses it.
 
@@ -51,6 +52,7 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 - Head coordinator: ⚙ **Setup** → check each team’s Boys/Girls, the puzzle list and the 4 routes. Save.
 - Rehearse with fake taps. Watch **Phones**: everyone should show ✓.
 - Then **Records → Wipe all records** (settings are kept). Unsent rehearsal taps are refused automatically.
+- **Records → Clear and restart** also clears one team or one puzzle (that timer starts fresh), messages, Boys/Girls, the settings, or everything at once.
 
 ## On the day
 

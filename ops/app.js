@@ -23,12 +23,14 @@ let known = get('known') || {};           // every event we know of, by id
 let cfg = get('cfg');                     // settings from the server (null → defaults)
 let sides = get('sides') || {};          // Boys / Girls per team colour, from the server
 let next = get('next') || 0, epoch = get('epoch') ?? 0, lastOk = get('lastOk') || 0, seenMsg = get('seenMsg') || 0;
+let clSel = { t: '', p: '' };             // Records → Clear timers: chosen team and puzzle
 let online = false, devices = [], tab = null, sel = get('sel') || {}, armed = null, lastErr = '', draft = null;
 const now = () => Date.now() + clock.off;
 const save = () => { put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); put('sides', sides); };
 
 /* ---------------- settings ---------------- */
-const CFG = () => { const c = cfg || C.DEFAULT_CFG; if (!c.routes) c.routes = JSON.parse(JSON.stringify(C.DEFAULT_CFG.routes)); return c; };
+const CFG = () => { const c = cfg || C.DEFAULT_CFG; for (const k in C.DEFAULT_CFG) if (c[k] === undefined) c[k] = JSON.parse(JSON.stringify(C.DEFAULT_CFG[k])); return c; };
+const GRACE = () => CFG().graceSec * 1000;
 const PZ = id => CFG().puzzles.find(p => p.id === id) || { id, name: id, venue: '' };
 const LIM = () => CFG().limitMin * 60e3, END = () => (CFG().limitMin + CFG().extraMin) * 60e3;
 const roundPuzzles = () => CFG().puzzles.filter(p => !p.hall);
@@ -78,6 +80,8 @@ async function sync() {
     const t0 = Date.now(), g = await api('GET', '/api/events?after=' + next);
     tick(g.now, t0, Date.now());
     if (g.side) { if (me.role === 'team' && me.side && sides[me.team] === me.side && g.side[me.team] && g.side[me.team] !== me.side) { me.side = g.side[me.team]; put('me', me); toast(me.team + ' is now marked ' + me.side + ' by the head coordinator'); } sides = g.side; }
+    if (g.cfg === null && cfg) { cfg = null; draft = null; toast('Settings reset to the defaults'); }
+    if (g.side && me.role === 'team' && me.side && !get('sidePending') && sides[me.team] && !g.side[me.team]) { me.side = ''; put('me', me); toast('Choose Boys or Girls again'); }
     if (g.cfg && (!cfg || g.cfg.v !== cfg.v)) { cfg = g.cfg; if (!draft) toast('Puzzle settings updated'); }
     if (g.reset || g.epoch !== epoch) {           // admin wiped the rehearsal data: start again from a clean slate
       const fresh = g.epoch !== epoch;
@@ -111,7 +115,7 @@ function record(type, extra = {}, t) {
 function statusOf(c, at = now()) {
   const lim = LIM(), end = END();
   if (c.solved != null && c.start == null) return { s: 'solved', dur: null, warn: 'no start time' };
-  if (c.solved != null && c.solved >= c.start - 1000 && c.solved - c.start <= end + C.GRACE_MS && (c.timeup == null || c.solved <= c.timeup))
+  if (c.solved != null && c.solved >= c.start - 1000 && c.solved - c.start <= end + GRACE() && (c.timeup == null || c.solved <= c.timeup))
     return { s: 'solved', dur: Math.max(0, Math.min(c.solved - c.start, end)) };
   if (c.timeup != null) return { s: 'timeup', at: c.timeup };
   if (c.start == null) return { s: 'none' };
@@ -143,26 +147,32 @@ function derive() {
 }
 function scores(d) {
   const K = CFG(), S = {}, per = {};
-  TEAMS.forEach(t => S[t] = { by: {}, hints: 0, solved: 0, total: 0, time: 0, warn: [] });
+  TEAMS.forEach(t => S[t] = { by: {}, hints: 0, hintPts: 0, solved: 0, total: 0, time: 0, warn: [] });
+  const same = (a, b) => K.tieSec > 0 ? Math.round(a / (K.tieSec * 1000)) === Math.round(b / (K.tieSec * 1000)) : a === b;
   for (const p of K.puzzles) {
-    const rows = TEAMS.map(t => d.cell(t, p.id));
+    const w = p.mult ?? 1, rows = TEAMS.map(t => d.cell(t, p.id));
     const fin = rows.filter(c => c.s === 'solved' && c.dur != null).sort((a, b) => a.dur - b.dur);
     per[p.id] = fin.map(c => c.team);
-    fin.forEach((c, i) => {
-      let r = i; while (r > 0 && Math.round(fin[r - 1].dur / 1000) === Math.round(c.dur / 1000)) r--;   // same second = same place
-      S[c.team].by[p.id] = { pts: K.points[r] ?? K.points[K.points.length - 1], rank: r + 1, dur: c.dur };
+    const groups = K.rankBy === 'side' ? ['Boys', 'Girls', ''].map(s => fin.filter(c => sideOf(c.team) === s)) : [fin];
+    for (const g of groups) g.forEach((c, i) => {
+      let r = i; while (r > 0 && same(g[r - 1].dur, c.dur)) r--;   // same time = same place
+      const base = K.points[r] ?? K.points[K.points.length - 1], late = c.dur > LIM() ? K.extraPenalty : 0;
+      S[c.team].by[p.id] = { pts: (base - late) * w, rank: r + 1, dur: c.dur, extra: !!late };
       S[c.team].solved++; S[c.team].time += c.dur;
     });
     rows.forEach(c => {
-      S[c.team].hints += c.hints;
-      if (UNFIN.has(c.s)) S[c.team].by[p.id] = { pts: K.unfinished, rank: null };
+      S[c.team].hints += c.hints; S[c.team].hintPts += Math.max(0, c.hints - K.freeHints) * K.hint;
+      if (UNFIN.has(c.s)) S[c.team].by[p.id] = { pts: K.unfinished * w, rank: null };
       if (c.s === 'running' || c.s === 'extra') S[c.team].by[p.id] = { pts: null, live: true };
       if (c.warn) S[c.team].warn.push(p.name + ': ' + c.warn);
       if (c.s === 'solved' && c.dur == null) S[c.team].by[p.id] = { pts: 0, rank: null };
     });
   }
-  TEAMS.forEach(t => S[t].total = Object.values(S[t].by).reduce((n, x) => n + (x.pts || 0), 0) + S[t].hints * K.hint);
-  return { S, per };
+  TEAMS.forEach(t => S[t].total = Object.values(S[t].by).reduce((n, x) => n + (x.pts || 0), 0) + S[t].hintPts);
+  const tb = { 'solved,time': (a, b) => S[b].solved - S[a].solved || S[a].time - S[b].time, time: (a, b) => S[a].time - S[b].time,
+    'hints,time': (a, b) => S[a].hints - S[b].hints || S[a].time - S[b].time, none: () => 0 }[K.tiebreak] || (() => 0);
+  const ranked = [...TEAMS].sort((a, b) => S[b].total - S[a].total || tb(a, b));
+  return { S, per, ranked };
 }
 
 /* ---------------- pieces ---------------- */
@@ -324,14 +334,13 @@ function viewBoard(d) {
   ${admin ? `<button class="btn sec" id="bigscreen">📺 Big screen (projector)</button>` : ''}`;
 }
 function viewScores(d) {
-  const K = CFG(), P = K.puzzles, { S, per } = scores(d);
-  const order = [...TEAMS].sort((a, b) => S[b].total - S[a].total || S[b].solved - S[a].solved || S[a].time - S[b].time);
+  const K = CFG(), P = K.puzzles, { S, per, ranked: order } = scores(d);
   const medal = ['🥇', '🥈', '🥉', ''];
   return `<h2>Round 3 · live standings</h2><div class="podium">${order.map((t, i) => `<div class="pod" style="--tc:${C.TEAMS[t].c}"><span>${medal[i] || ord(i + 1)}</span><b>${t}</b><strong>${S[t].total}</strong></div>`).join('')}</div>
   <div class="card scroll"><table><tr><th></th>${P.map(p => `<th>${esc(p.name)}</th>`).join('')}<th>Hints</th><th>Total</th></tr>
-  ${order.map(t => `<tr><td class="tn"><span class="dot" style="background:${C.TEAMS[t].c}"></span>${t}</td>${P.map(p => { const x = S[t].by[p.id]; return `<td>${!x ? '<span class="dim">—</span>' : x.live ? '⏱' : x.pts + (x.rank ? `<small> ${ord(x.rank)}</small>` : '')}</td>`; }).join('')}<td>${S[t].hints ? S[t].hints * K.hint : 0}</td><td class="total">${S[t].total}</td></tr>`).join('')}</table>
+  ${order.map(t => `<tr><td class="tn"><span class="dot" style="background:${C.TEAMS[t].c}"></span>${t}</td>${P.map(p => { const x = S[t].by[p.id]; return `<td>${!x ? '<span class="dim">—</span>' : x.live ? '⏱' : x.pts + (x.rank ? `<small> ${ord(x.rank)}</small>` : '')}</td>`; }).join('')}<td>${S[t].hintPts}</td><td class="total">${S[t].total}</td></tr>`).join('')}</table>
   ${order.filter(t => S[t].warn.length).map(t => `<p class="note" style="color:var(--am)">⚠ ${t}: ${esc(S[t].warn.join(' · '))} → fix in Records</p>`).join('')}
-  <p class="note">Each puzzle: solved teams ranked by time across all teams → ${K.points.join(' / ')}. Not solved → ${K.unfinished}. Not played → —. Hint ${K.hint} each. Ties (same second) share the higher place. Order: total, then puzzles solved, then less total time.</p>
+  <p class="note">Each puzzle: solved teams ranked by time ${K.rankBy === 'side' ? '(boys and girls separately)' : 'across all teams'} → ${K.points.join(' / ')}${K.extraPenalty ? ' (−' + K.extraPenalty + ' if in extra time)' : ''}. Not solved → ${K.unfinished}. Not played → —. Hint ${K.hint} each${K.freeHints ? ' after ' + K.freeHints + ' free per puzzle' : ''}. ${K.tieSec ? 'Within ' + K.tieSec + ' s = same place.' : ''} Equal totals: ${{ 'solved,time': 'more solved, then less time', time: 'less total time', 'hints,time': 'fewer hints, then less time', none: 'shared' }[K.tiebreak]}. ${P.some(p => (p.mult ?? 1) !== 1) ? 'Multipliers: ' + P.filter(p => (p.mult ?? 1) !== 1).map(p => esc(p.name) + ' ×' + (p.mult ?? 1)).join(', ') + '.' : ''}</p>
   <div class="row2"><button class="btn sec" id="csvS">⬇ Scores CSV</button><button class="btn sec" id="csvE">⬇ All records CSV</button></div></div>
   <h2>Per puzzle</h2>${P.map(p => `<div class="card mini-card"><b>${esc(p.name)}</b> <small class="dim">${esc(p.venue)}</small><div class="rk">${per[p.id].map((t, i) => `<span style="--tc:${C.TEAMS[t].c}">${ord(S[t].by[p.id].rank)} ${t} · ${mmss(S[t].by[p.id].dur)}</span>`).join('') || '<small class="dim">no solves yet</small>'}</div></div>`).join('')}`;
 }
@@ -339,10 +348,10 @@ function viewSetup() {
   const K = draft || JSON.parse(JSON.stringify(CFG())); draft = K;
   const opts = (v, list) => list.map(p => `<option value="${p.id}" ${p.id === v ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   return `<h2>Puzzles</h2><div class="card">${K.puzzles.map((p, i) => `<div class="prow">
-    <input data-f="name" data-i="${i}" value="${esc(p.name)}" placeholder="Puzzle name"><input data-f="venue" data-i="${i}" value="${esc(p.venue)}" placeholder="Venue">
+    <input data-f="name" data-i="${i}" value="${esc(p.name)}" placeholder="Puzzle name"><input data-f="venue" data-i="${i}" value="${esc(p.venue)}" placeholder="Venue"><label class="ck">×<input type="number" step="0.5" min="0" data-f="mult" data-i="${i}" value="${p.mult ?? 1}" style="width:56px;padding:8px"></label>
     <label class="ck"><input type="checkbox" data-f="hall" data-i="${i}" ${p.hall ? 'checked' : ''}> SH2 phone</label><button class="mini" data-delp="${i}">✖</button></div>`).join('')}
     <button class="mini" id="addp">+ Add puzzle</button>
-    <p class="note">“SH2 phone” = recorded by the Seminar Hall phone for all 4 teams (the hostage crossword).</p></div>
+    <p class="note">× = points multiplier for that puzzle (1 normal, 2 double, 0 not scored). “SH2 phone” = recorded by the Seminar Hall phone for all 4 teams (the hostage crossword).</p></div>
   <h2>Teams</h2><div class="card">${TEAMS.map(t => `<div class="orow"><span class="dot" style="background:${C.TEAMS[t].c}"></span><b>${t}</b>
     <div class="sides sm" style="--tc:${C.TEAMS[t].c}">${['Boys', 'Girls'].map(s => `<button class="${sides[t] === s ? 'sel' : ''}" data-aside="${t}|${s}">${s}</button>`).join('')}</div>
     <small class="dim">${sides[t] ? 'route ' + (slotOf(t) + 1) : 'not chosen yet'}</small></div>`).join('')}
@@ -352,12 +361,20 @@ function viewSetup() {
     ${(K.routes[s][i] || []).map((id, j) => `<select data-rt="${s}|${i}" data-j="${j}">${opts(id, K.puzzles.filter(p => !p.hall))}</select>`).join('')}
     <button class="mini" data-radd="${s}|${i}">+</button>${(K.routes[s][i] || []).length ? `<button class="mini" data-rdel="${s}|${i}">−</button>` : ''}</div>`)).join('')}
     <p class="note">Route 1 goes to the first boys’ (or girls’) team in the order Blue, Yellow, Red, Green; route 2 to the other.</p></div>
-  <h2>Timer and points</h2><div class="card"><div class="grid3">
+  <h2>Timer</h2><div class="card"><div class="grid3">
     <label>Main time (min)<input type="number" data-r="limitMin" value="${K.limitMin}"></label>
     <label>Extra time (min)<input type="number" data-r="extraMin" value="${K.extraMin}"></label>
-    <label>Hint (points)<input type="number" data-r="hint" value="${K.hint}"></label>
-    <label>Points 1st–4th<input data-r="points" value="${K.points.join(', ')}"></label>
-    <label>Not solved<input type="number" data-r="unfinished" value="${K.unfinished}"></label></div></div>
+    <label>Grace after time up (s)<input type="number" data-r="graceSec" value="${K.graceSec}"></label></div></div>
+  <h2>Scoring</h2><div class="card"><div class="grid3">
+    <label>Points by place (1st, 2nd, …)<input data-r="points" value="${K.points.join(', ')}"></label>
+    <label>Rank solves<select data-r="rankBy"><option value="all" ${K.rankBy === 'all' ? 'selected' : ''}>across all teams</option><option value="side" ${K.rankBy === 'side' ? 'selected' : ''}>boys and girls separately</option></select></label>
+    <label>Same place if within (s)<input type="number" data-r="tieSec" value="${K.tieSec}"></label>
+    <label>Solved in extra time: minus<input type="number" data-r="extraPenalty" value="${K.extraPenalty}"></label>
+    <label>Not solved (points)<input type="number" data-r="unfinished" value="${K.unfinished}"></label>
+    <label>Each hint (points)<input type="number" data-r="hint" value="${K.hint}"></label>
+    <label>Free hints per puzzle<input type="number" data-r="freeHints" value="${K.freeHints}"></label>
+    <label>Equal totals: order by<select data-r="tiebreak">${[['solved,time', 'more solved, then less time'], ['time', 'less total time'], ['hints,time', 'fewer hints, then less time'], ['none', 'share the place']].map(([v, l]) => `<option value="${v}" ${K.tiebreak === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <p class="note">Example now: fastest solve ${K.points[0]}, ${K.points.length > 1 ? 'next ' + K.points.slice(1).join(', ') + ', ' : ''}not solved ${K.unfinished}, hint ${K.hint}${K.freeHints ? ' after ' + K.freeHints + ' free' : ''}${K.extraPenalty ? ', solved in extra time −' + K.extraPenalty : ''}.</p></div>
   <div class="row2"><button class="btn go" id="savecfg">Save for every phone</button><button class="btn sec" id="undocfg">Discard changes</button></div>
   <p class="note">Records are kept per puzzle, so renaming a puzzle or changing a route never loses times already recorded.</p>`;
 }
@@ -371,7 +388,19 @@ function viewLog(d) {
   <h2>All records (newest first)</h2><div class="card scroll"><table class="log"><tr><th>Time</th><th>What</th><th>Team</th><th>Puzzle</th><th>By</th><th></th></tr>
   ${rows.map(e => `<tr class="${d.dead.has(e.id) ? 'void' : ''}"><td>${hms(e.t)}</td><td>${e.type}${e.src ? ' <small>(' + esc(e.src) + ')</small>' : ''}${e.local ? ' ⏳' : ''}</td><td>${esc(e.team || '')}</td><td>${e.team ? esc(PZ(pzOf(e)).name) : ''}</td><td>${esc(e.by)}</td>
     <td>${['undo', 'void'].includes(e.type) || d.dead.has(e.id) ? '' : `<button class="mini ${armed === k(e.id) ? 'armed' : ''}" data-void="${e.id}">${armed === k(e.id) ? 'sure?' : '✖'}</button>`}</td></tr>`).join('') || '<tr><td colspan="6">No records yet</td></tr>'}</table></div>
-  <h2>Danger</h2><div class="card"><button class="btn warn" id="reset">Wipe all records (after the rehearsal)</button><p class="note">Puzzle settings are kept.</p></div>`;
+  <h2>Clear and restart</h2><div class="card">
+    <label style="margin-top:0">Clear timers (they can start again)</label>
+    <div class="row2"><select id="clteam"><option value="">All teams</option>${TEAMS.map(t => `<option ${clSel.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select id="clpz"><option value="">All puzzles</option>${CFG().puzzles.map(p => `<option value="${p.id}" ${clSel.p === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <button class="btn sec ${armed === 'clr' ? 'armed' : ''}" id="clr">${armed === 'clr' ? 'Tap again to clear' : '⟲ Clear these timers'}</button>
+    <p class="note">Their records are crossed out (still listed below), so the timer, hints and points start fresh.</p>
+    <div class="row2"><button class="btn sec ${armed === 'clm' ? 'armed' : ''}" id="clm">${armed === 'clm' ? 'Tap again' : '✉ Clear messages'}</button>
+    <button class="btn sec ${armed === 'cls' ? 'armed' : ''}" id="cls">${armed === 'cls' ? 'Tap again' : '👦👧 Clear Boys/Girls'}</button></div>
+    <button class="btn sec ${armed === 'clc' ? 'armed' : ''}" id="clc">${armed === 'clc' ? 'Tap again to reset' : '⚙ Reset settings to the defaults'}</button>
+    <p class="note">Settings = puzzles, routes, timer and scoring.</p>
+    <button class="btn warn" id="reset">Wipe all records (after the rehearsal)</button><p class="note">Starts a fresh session on every phone. Settings and Boys/Girls are kept.</p>
+    <button class="btn warn" id="fullreset" style="background:linear-gradient(180deg,#8a0303,#4d0207)">☠ Full restart: everything</button>
+    <p class="note">Records, messages, Boys/Girls and settings. Volunteers stay logged in.</p></div>`;
 }
 function viewDevices() {
   const list = [...devices].sort((a, b) => (a.room || '').localeCompare(b.room || ''));
@@ -390,7 +419,7 @@ function viewMsgs(d) {
 
 function viewScreen(d) {
   const P = CFG().puzzles, { S } = scores(d), pts = me.role === 'admin' && !/nopoints/.test(location.hash);
-  const order = pts ? [...TEAMS].sort((a, b) => S[b].total - S[a].total || S[b].solved - S[a].solved || S[a].time - S[b].time) : TEAMS;
+  const order = pts ? scores(d).ranked : TEAMS;
   return `<div class="scr"><div class="scrh"><div class="logo">STEM<span>QUEST</span></div><div class="tag">Round 3 · Now you see me, now you don’t</div><div class="scrc" id="clock">${hms(now())}</div></div>
   <table class="sboard"><tr><th></th>${P.map(p => `<th>${esc(p.name)}<small>${esc(p.venue)}</small></th>`).join('')}${pts ? '<th>Points</th>' : ''}</tr>
   ${order.map((t, i) => `<tr style="--tc:${C.TEAMS[t].c}"><td class="stn">${pts ? `<span class="pos">${i + 1}</span>` : ''}${t}</td>${P.map(p => cellHtml(d.cell(t, p.id), pts ? S[t].by[p.id] : null)).join('')}${pts ? `<td class="total">${S[t].total}</td>` : ''}</tr>`).join('')}</table>
@@ -438,7 +467,7 @@ function bind(d) {
     armed = null;
     const c = d.cell(team, pz);
     if (act === 'start' && c.s !== 'none') return toast('Already started');
-    if (act === 'solved' && !['running', 'extra'].includes(c.s) && !(c.s === 'over' && now() - c.start < END() + C.GRACE_MS)) return toast('Time is already up');
+    if (act === 'solved' && !['running', 'extra'].includes(c.s) && !(c.s === 'over' && now() - c.start < END() + GRACE())) return toast('Time is already up');
     if (me.role === 'team') sel[team] = pz;
     record(act, { team, pz });
     toast({ start: '▶ Timer started', solved: '✔ Solved', hint: '💡 Hint recorded (' + CFG().hint + ')', timeup: '✖ Ended, not solved' }[act] + ' · ' + hms(now()));
@@ -459,6 +488,26 @@ function bind(d) {
     record($('#ctype').value, { team: $('#cteam').value, pz: $('#cpz').value, src: 'admin' }, dt.getTime());
     toast('Correction added');
   };
+  const voidMany = ids => { if (!ids.length) return 0; ids.forEach(ref => { const e = { id: uid(), type: 'void', ref, t: Math.round(now()), dev, by: me.name, ep: epoch }; queue.push(e); known[e.id] = { ...e, local: 1 }; }); save(); render(true); sync(); return ids.length; };
+  const live = f => derive().list.filter(e => !derive().dead.has(e.id) && f(e)).map(e => e.id);
+  const two = (key, fn) => { if (armed !== key) return arm(key); armed = null; fn(); };
+  const clr = $('#clr');
+  if (clr) { $('#clteam').onchange = e => { clSel.t = e.target.value; armed = null; }; $('#clpz').onchange = e => { clSel.p = e.target.value; armed = null; }; }
+  if (clr) clr.onclick = () => { const t = clSel.t, p = clSel.p; two('clr', () => { const n = voidMany(live(e => e.team && ['start', 'solved', 'hint', 'timeup'].includes(e.type) && (!t || e.team === t) && (!p || pzOf(e) === p))); toast(n ? 'Cleared ' + n + ' records · ' + (t || 'all teams') + ' · ' + (p ? PZ(p).name : 'all puzzles') : 'Nothing to clear'); }); };
+  const clm = $('#clm');
+  if (clm) clm.onclick = () => two('clm', () => { const n = voidMany(live(e => e.type === 'msg')); toast(n ? 'Cleared ' + n + ' messages' : 'No messages'); });
+  const clearSides = async () => { sides = (await api('POST', '/api/side', { clearAll: true })).side; save(); };
+  const clearCfg = async () => { await api('POST', '/api/config', { reset: true }); cfg = null; draft = null; save(); };
+  const cls = $('#cls');
+  if (cls) cls.onclick = () => two('cls', async () => { try { await clearSides(); toast('Boys/Girls cleared · team phones ask again'); render(true); } catch (e) { toast('Not cleared: ' + e.message); } });
+  const clc = $('#clc');
+  if (clc) clc.onclick = () => two('clc', async () => { try { await clearCfg(); toast('Settings back to the defaults'); render(true); } catch (e) { toast('Not reset: ' + e.message); } });
+  const fr = $('#fullreset');
+  if (fr) fr.onclick = async () => {
+    if (prompt('Full restart: wipes records, messages, Boys/Girls and settings for everyone. Type RESET to confirm.') !== 'RESET') return;
+    try { await clearSides(); await clearCfg(); const r = await api('POST', '/api/reset', { confirm: 'RESET' }); epoch = r.epoch; known = {}; queue = []; next = 0; put('epochSeen', epoch); save(); toast('Everything restarted'); sync(); }
+    catch (e) { toast('Could not restart: ' + e.message); }
+  };
   const rs = $('#reset');
   if (rs) rs.onclick = async () => {
     if (prompt('This wipes every record for everyone. Type RESET to confirm.') !== 'RESET') return;
@@ -468,7 +517,7 @@ function bind(d) {
   const bs = $('#bigscreen'); if (bs) bs.onclick = () => { location.hash = 'screen'; render(true); document.documentElement.requestFullscreen?.().catch(() => { }); };
   const csv = (name, rows) => { const s = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv' })); a.download = name; a.click(); };
   const cs = $('#csvS');
-  if (cs) cs.onclick = () => { const { S } = scores(d), P = CFG().puzzles; csv('stemquest_round3_scores.csv', [['Team', ...P.flatMap(p => [p.name + ' time', p.name + ' points']), 'Hints', 'Hint points', 'Total'], ...TEAMS.map(t => [t, ...P.flatMap(p => { const c = d.cell(t, p.id), x = S[t].by[p.id]; return [c.s === 'solved' ? mmss(c.dur) : c.s, x ? x.pts ?? '' : '']; }), S[t].hints, S[t].hints * CFG().hint, S[t].total])]); };
+  if (cs) cs.onclick = () => { const { S } = scores(d), P = CFG().puzzles; csv('stemquest_round3_scores.csv', [['Team', ...P.flatMap(p => [p.name + ' time', p.name + ' points']), 'Hints', 'Hint points', 'Total'], ...TEAMS.map(t => [t, ...P.flatMap(p => { const c = d.cell(t, p.id), x = S[t].by[p.id]; return [c.s === 'solved' ? mmss(c.dur) : c.s, x ? x.pts ?? '' : '']; }), S[t].hints, S[t].hintPts, S[t].total])]); };
   const ce = $('#csvE');
   if (ce) ce.onclick = () => csv('stemquest_round3_records.csv', [['Time', 'Type', 'Team', 'Puzzle', 'By', 'Source', 'Crossed out', 'Text', 'Id'], ...d.list.map(e => [hms(e.t), e.type, e.team, e.team ? PZ(pzOf(e)).name : '', e.by, e.src, d.dead.has(e.id) ? 'yes' : '', e.text, e.id])]);
   bindSetup();
@@ -478,7 +527,7 @@ const eachRoute = (K, f) => ['Boys', 'Girls'].forEach(s => K.routes[s] = [0, 1].
 function bindSetup() {
   if (tab !== 'setup' || !draft) return;
   const K = draft, slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'puzzle').slice(0, 20);
-  $$('[data-f]').forEach(el => el.oninput = el.onchange = () => { const p = K.puzzles[el.dataset.i]; if (el.type === 'checkbox') { p.hall = el.checked; eachRoute(K, r => r.filter(id => !K.puzzles.find(x => x.id === id)?.hall)); render(true); } else p[el.dataset.f] = el.value; });
+  $$('[data-f]').forEach(el => el.oninput = el.onchange = () => { const p = K.puzzles[el.dataset.i]; if (el.type === 'checkbox') { p.hall = el.checked; eachRoute(K, r => r.filter(id => !K.puzzles.find(x => x.id === id)?.hall)); render(true); } else p[el.dataset.f] = el.dataset.f === 'mult' ? Number(el.value) : el.value; });
   $$('[data-delp]').forEach(b => b.onclick = () => { const p = K.puzzles[b.dataset.delp]; if (!confirm('Remove “' + p.name + '”? Its records are kept.')) return; K.puzzles.splice(b.dataset.delp, 1); eachRoute(K, r => r.filter(id => id !== p.id)); render(true); });
   $('#addp').onclick = () => { const name = prompt('Puzzle name'); if (!name) return; let id = slug(name), n = 2; while (K.puzzles.some(p => p.id === id)) id = slug(name).slice(0, 17) + '-' + n++; K.puzzles.push({ id, name, venue: '' }); render(true); };
   const R = k => { const [s, i] = k.split('|'); return (K.routes[s][i] ||= []); };
@@ -490,10 +539,10 @@ function bindSetup() {
     try { sides = (await api('POST', '/api/side', { team: t, side })).side; save(); toast(t + ': ' + (side || 'not chosen')); render(true); }
     catch (e) { toast(e.status ? 'Not saved: ' + e.message : 'No connection: not saved'); }
   });
-  $$('[data-r]').forEach(el => el.oninput = () => { const f = el.dataset.r; K[f] = f === 'points' ? el.value.split(/[ ,]+/).filter(Boolean).map(Number) : Number(el.value); });
+  $$('[data-r]').forEach(el => el.oninput = el.onchange = () => { const f = el.dataset.r; K[f] = f === 'points' ? el.value.split(/[ ,]+/).filter(Boolean).map(Number) : el.tagName === 'SELECT' ? el.value : Number(el.value); });
   $('#undocfg').onclick = () => { draft = null; render(true); };
   $('#savecfg').onclick = async () => {
-    if (!Array.isArray(K.points) || K.points.length !== 4 || K.points.some(isNaN)) return toast('Points: give 4 numbers, e.g. 15, 12, 10, 7');
+    if (!Array.isArray(K.points) || !K.points.length || K.points.length > 8 || K.points.some(isNaN)) return toast('Points by place: give 1 to 8 numbers, e.g. 15, 12, 10, 7');
     try { const r = await api('POST', '/api/config', { cfg: K }); cfg = r.cfg; draft = null; save(); toast('Saved · phones update within seconds'); render(true); }
     catch (e) { toast(e.status ? 'Not saved: ' + e.message : 'No connection: not saved'); }
   };
