@@ -61,13 +61,13 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 |---|---|
 | Team volunteer | Puzzle in their hands → **▶ START** (tap twice). Hint given → **💡 Hint**. Keeper confirms the answer → **✔ SOLVED**. Then **Next →** and walk. |
 | SH2 volunteer | **▶ Start all teams now** when the crossword is handed out, then SOLVED / hint per team. |
-| Head coordinator | Board, Scores; fixes mistakes in **Records**; 📺 **Big screen** on the projector. |
+| Head coordinator | Board, Scores; fixes mistakes in **✎ Edit** (or Records); 📺 **Big screen** on the projector (it shrinks to fit a phone; **✕ Exit** top right, or Esc). |
 
 - If the next venue still has a team inside, the phone shows **⛔ Wait outside** with who is inside. Wait; the timer only starts at handover.
 - Team and SH2 phones do not show the board (setting in ⚙ Setup), so teams cannot read other teams’ times.
 - Big taps need **two taps**. A volunteer can **undo** their own tap for 30 s; after that only the head coordinator can cross it out.
 - Nothing is ever deleted. Crossed-out records stay visible.
-- Volunteers can fix their own mistakes in **✎ Fix** (team phone: its own team; SH2 phone: the crossword): cross out a wrong tap (✖), clear a puzzle's timer so it starts fresh, or add a missed tap with the time from the paper slip. Every fix shows who made it and nothing is deleted.
+- **✎ Edit** (every phone: team phone = its own team, SH2 phone = the crossword, head coordinator = everything): one row per team and puzzle showing what the site thinks and why (e.g. "time over: START tapped, no SOLVED", "laptop solve not counted"). Type the Start / Solved / Ended times and the hint count, **Save** (tap twice): that row becomes exactly what you typed. **Clear row** empties it so the timer can start again. Old records are crossed out, never deleted, and every edit carries the editor's name.
 - A puzzle laptop's SOLVED only counts if that team tapped START on that puzzle. Otherwise it is listed as "not counted: no START" (so a laptop being tested cannot mark a team solved).
 - After the first visit the site opens at once from the phone's saved copy, even with no signal; a new version is fetched in the background and used from the next opening.
 - Old scores or timers stuck on one phone: tap **🧹** (top bar, or on the login screen) → it forgets everything it saved and its copy of the app, then you log in again. Records on the server are not touched. It warns first if taps are not uploaded yet.

@@ -25,7 +25,8 @@ let sides = get('sides') || {};          // Boys / Girls per team colour, from t
 let next = get('next') || 0, epoch = get('epoch') ?? 0, lastOk = get('lastOk') || 0, seenMsg = get('seenMsg') || 0;
 let clSel = { t: '', p: '' };             // Records → Clear timers: chosen team and puzzle
 let online = false, devices = [], tab = null, sel = get('sel') || {}, armed = null, lastErr = '', draft = null;
-let beeped = get('beeped') || {};          // which 10:00 / 12:00 alarms already rang
+let beeped = get('beeped') || {};
+let edits = {};                           // ✎ Edit table: values typed but not saved yet, by row          // which 10:00 / 12:00 alarms already rang
 const now = () => Date.now() + clock.off;
 // new session (records wiped): forget everything this phone remembered from the old one, not just the records
 const forgetSession = () => { known = {}; next = 0; sel = {}; beeped = {}; put('beeped', beeped); };
@@ -451,19 +452,33 @@ function viewLog(d) {
 // a wrong record is crossed out and stays visible, and every fix carries the volunteer's name.
 const mineRec = e => e && e.team && (me.role === 'team' ? e.team === me.team : me.role === 'hall' ? !!PZ(pzOf(e)).hall : true);
 function viewFix(d) {
+  // ✎ Edit table: one row per team and puzzle. What is typed here REPLACES that row's records when you tap Save.
+  const pairs = me.role === 'team' ? (orderOf(me.team).length ? orderOf(me.team) : roundPuzzles().map(p => p.id)).map(p => [me.team, p])
+    : me.role === 'hall' ? hallPuzzles().flatMap(p => TEAMS.map(t => [t, p.id]))
+    : TEAMS.flatMap(t => CFG().puzzles.map(p => [t, p.id]));
+  const why = (c, t, p) => {
+    const n = d.list.filter(e => d.ignored.has(e.id) && e.team === t && pzOf(e) === p && !d.dead.has(e.id)).length;
+    const s = { none: 'not started', running: '⏱ running ' + mmss(c.el), extra: '⏱ extra time ' + mmss(c.el), timeup: '✖ ended, not solved',
+      over: '✖ time over (START tapped, no SOLVED)', late: '✖ SOLVED tapped after time up' }[c.s]
+      || '✔ solved in ' + mmss(c.dur) + (c.src === 'puzzle' ? ' (laptop)' : c.src === 'fix' || c.src === 'admin' ? ' (edited)' : '');
+    return s + (c.warn ? ' · ⚠ ' + c.warn : '') + (c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : '') + (n ? ' · ' + n + ' laptop solve not counted' : '');
+  };
+  const inp = (row, k, v, type = 'time') => `<input data-row="${row}" data-k="${k}" type="${type}" ${type === 'time' ? 'step="1"' : 'min="0" max="20" inputmode="numeric"'} value="${esc(edits[row]?.[k] ?? v)}">`;
+  const hintAt = c => c.hintT.length ? c.hints : '';
+  return `<h2>Edit table</h2><p class="note" style="margin-top:0">Change any time or the hint count, then <b>Save</b>: that row becomes exactly what you typed. <b>Clear</b> empties the row (the timer can start again). Old records are crossed out, never deleted, and every edit shows your name.</p>
+  ${pairs.map(([t, p]) => { const c = d.cell(t, p), row = t + '|' + p, T = C.TEAMS[t], dirty = !!edits[row];
+    return `<div class="card erow" style="margin-bottom:10px;border-left:5px solid ${T.c}">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${esc(t)} · ${esc(PZ(p).name)}</b><small class="dim">${esc(PZ(p).venue || '')}</small></div>
+    <div class="note" style="margin:3px 0 8px">${esc(why(c, t, p))}</div>
+    <div class="egrid"><label>Start${inp(row, 's', c.start != null ? hms(c.start) : '')}</label><label>Solved${inp(row, 'v', c.solved != null ? hms(c.solved) : '')}</label>
+    <label>Ended (not solved)${inp(row, 'e', c.timeup != null ? hms(c.timeup) : '')}</label><label>Hints${inp(row, 'h', hintAt(c), 'number')}</label></div>
+    <div class="row2" style="margin-top:8px"><button class="btn ${dirty ? 'go' : 'sec'} ${armed === 'esave|' + row ? 'armed' : ''}" data-esave="${row}">${armed === 'esave|' + row ? 'Tap again to save' : dirty ? '💾 Save changes' : '💾 Save'}</button>
+    <button class="btn sec ${armed === 'eclr|' + row ? 'armed' : ''}" data-eclear="${row}">${armed === 'eclr|' + row ? 'Tap again to clear' : '⟲ Clear row'}</button></div></div>`; }).join('')}
+  <h2>${me.role === 'team' ? esc(me.team) + ' records' : me.role === 'hall' ? 'Seminar Hall 2 records' : 'All records'} (newest first)</h2>${recTable(d)}`;
+}
+function recTable(d) {
   const rows = d.list.filter(e => e.type !== 'msg' && (mineRec(e) || (['void', 'undo'].includes(e.type) && mineRec(known[e.ref])))).slice().reverse().slice(0, 200), k = id => 'void|' + id;
-  const teams = me.role === 'team' ? [me.team] : TEAMS, pzs = me.role === 'hall' ? hallPuzzles() : CFG().puzzles.filter(p => !p.hall);
-  return `<h2>Fix a mistake</h2><div class="card">
-  <p class="note" style="margin-top:0">Wrong tap? Tap ✖ next to it below. Puzzle has to start again? Clear its timer. Forgot to tap? Add it with the time from the paper slip.</p>
-  <label>Clear a timer (that puzzle starts fresh)</label>
-  <div class="row2"><select id="clteam">${teams.map(t => `<option ${clSel.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
-  <select id="clpz">${pzs.map(p => `<option value="${p.id}" ${clSel.p === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
-  <button class="btn sec ${armed === 'clr' ? 'armed' : ''}" id="clr">${armed === 'clr' ? 'Tap again to clear' : '⟲ Clear this timer'}</button>
-  <label>Add a missed tap</label>
-  <div class="row2"><select id="cteam">${teams.map(t => `<option>${t}</option>`).join('')}</select><select id="cpz">${pzs.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
-  <div class="row2" style="margin-top:8px"><select id="ctype"><option value="start">start</option><option value="solved">solved</option><option value="timeup">ended, not solved</option><option value="hint">hint</option></select><input id="ctime" type="time" step="1"></div>
-  <button class="btn sec" id="cadd">Add (marked as a volunteer fix)</button></div>
-  <h2>${me.role === 'team' ? esc(me.team) + ' records' : 'Seminar Hall 2 records'} (newest first)</h2><div class="card scroll"><table class="log"><tr><th>Time</th><th>What</th><th>Team</th><th>Puzzle</th><th>By</th><th></th></tr>
+  return `<div class="card scroll"><table class="log"><tr><th>Time</th><th>What</th><th>Team</th><th>Puzzle</th><th>By</th><th></th></tr>
   ${rows.map(e => { const r = ['void', 'undo'].includes(e.type) ? known[e.ref] : null; return `<tr class="${d.dead.has(e.id) ? 'void' : ''}"><td>${hms(e.t)}</td><td>${e.type === 'void' ? 'crossed out' : e.type}${e.src ? ' <small>(' + esc(e.src) + ')</small>' : ''}${e.local ? ' ⏳' : ''}${d.ignored.has(e.id) ? ' <small style="color:var(--bad)">not counted: no START</small>' : ''}</td><td>${esc((r || e).team || '')}</td><td>${esc(PZ(pzOf(r || e)).name)}</td><td>${esc(e.by)}</td>
     <td>${['undo', 'void'].includes(e.type) || d.dead.has(e.id) ? '' : `<button class="mini ${armed === k(e.id) ? 'armed' : ''}" data-void="${e.id}">${armed === k(e.id) ? 'sure?' : '✖'}</button>`}</td></tr>`; }).join('') || '<tr><td colspan="6">No records yet</td></tr>'}</table></div>`;
 }
@@ -488,7 +503,7 @@ function viewScreen(d) {
   return `<div class="scr"><div class="scrh"><div class="logo">STEM<span>QUEST</span></div><div class="tag">Round 3 · Now you see me, now you don’t</div><div class="scrc" id="clock">${hms(now())}</div></div>
   <table class="sboard"><tr><th></th>${P.map(p => `<th>${esc(p.name)}<small>${esc(p.venue)}</small></th>`).join('')}${pts ? '<th>Points</th>' : ''}</tr>
   ${order.map((t, i) => `<tr style="--tc:${C.TEAMS[t].c}"><td class="stn">${pts ? `<span class="pos">${i + 1}</span>` : ''}${t}</td>${P.map(p => cellHtml(d.cell(t, p.id), pts ? S[t].by[p.id] : null)).join('')}${pts ? `<td class="total">${S[t].total}</td>` : ''}</tr>`).join('')}</table>
-  <a href="#" id="exitscr" class="exitscr">exit big screen</a></div>`;
+  </div><a href="#" id="exitscr" class="exitscr">✕ Exit big screen</a>`;
 }
 
 /* ---------------- render ---------------- */
@@ -500,8 +515,8 @@ function render(force) {
   document.body.dataset.mode = me ? me.role : 'login';
   if (!me) { $('#hdr').innerHTML = ''; $('#nav').innerHTML = ''; $('#view').innerHTML = viewLogin(); bindLogin(); bindCommon(); return; }
   const d = derive();
-  const tabs = me.role === 'admin' ? [['board', '▦', 'Board'], ['scores', '🏆', 'Scores'], ['setup', '⚙', 'Setup'], ['log', '☰', 'Records'], ['devices', '📱', 'Phones'], ['msgs', '✉', 'Msgs']]
-    : [['main', '⏱', me.role === 'hall' ? 'SH2' : 'Timer'], ...(CFG().showBoard ? [['board', '▦', 'Board']] : []), ['fix', '✎', 'Fix'], ['msgs', '✉', 'Msgs']];
+  const tabs = me.role === 'admin' ? [['board', '▦', 'Board'], ['scores', '🏆', 'Scores'], ['setup', '⚙', 'Setup'], ['fix', '✎', 'Edit'], ['log', '☰', 'Records'], ['devices', '📱', 'Phones'], ['msgs', '✉', 'Msgs']]
+    : [['main', '⏱', me.role === 'hall' ? 'SH2' : 'Timer'], ...(CFG().showBoard ? [['board', '▦', 'Board']] : []), ['fix', '✎', 'Edit'], ['msgs', '✉', 'Msgs']];
   if (!tab || !tabs.some(t => t[0] === tab)) tab = tabs[0][0];
   const st = queue.length ? `<span class="chip wait">⏳ ${queue.length}</span>` : online ? '<span class="chip ok">● Live</span>' : '<span class="chip off">○ Offline</span>';
   const where = me.role === 'admin' ? 'Head coordinator' : me.role === 'hall' ? 'Seminar Hall 2' : me.team + ' team';
@@ -510,13 +525,21 @@ function render(force) {
     <a href="#" data-files class="hbtn" title="Puzzle files">📁</a><span id="clock">${hms(now())}</span>${st}<a href="#" data-wipe class="hbtn" title="Clear this phone (old scores or timers stuck)">🧹</a><a href="#" id="logout" class="swbtn" title="Log out / change team">Switch</a>`;
   $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}"><i>${i}</i>${l}</button>`).join('');
   document.body.classList.toggle('screen', location.hash.startsWith('#screen'));
-  if (location.hash.startsWith('#screen')) { $('#view').innerHTML = viewScreen(d); paintRings(); $('#exitscr').onclick = e => { e.preventDefault(); location.hash = ''; document.exitFullscreen?.().catch(() => { }); render(true); }; return; }
+  if (location.hash.startsWith('#screen')) { $('#view').innerHTML = viewScreen(d); paintRings(); fitScreen(); $('#exitscr').onclick = e => { e.preventDefault(); location.hash = ''; document.exitFullscreen?.().catch(() => { }); render(true); }; return; }
   const V = { main: me.role === 'hall' ? viewHall : viewTeam, board: viewBoard, msgs: viewMsgs, scores: viewScores, setup: viewSetup, log: viewLog, devices: viewDevices, fix: viewFix };
   $('#view').innerHTML = V[tab](d);
   paintRings();
   bind(d); bindCommon();
   banner(d);
 }
+// Big screen is laid out for a projector: on a smaller screen (a phone) shrink the whole board to fit, never wider than the screen
+function fitScreen() {
+  const s = $('.scr'); if (!s) return;
+  const de = document.documentElement; let z = 1; s.style.zoom = '';
+  for (let i = 0; i < 6; i++) { const over = Math.max(de.scrollWidth, s.scrollWidth * z) / de.clientWidth; if (over <= 1.005) break; z = Math.max(0.25, z / over * 0.98); s.style.zoom = String(z); }
+}
+addEventListener('resize', () => { if (location.hash.startsWith('#screen')) fitScreen(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && location.hash.startsWith('#screen')) { location.hash = ''; render(true); } });
 function bindCommon() {
   $$('[data-files]').forEach(a => a.onclick = e => { e.preventDefault(); location.href = 'files.html'; });
 }
@@ -555,6 +578,31 @@ function bind(d) {
   };
   const voidMany = ids => { if (!ids.length) return 0; ids.forEach(ref => { const e = { id: uid(), type: 'void', ref, t: Math.round(now()), dev, by: me.name, ep: epoch }; queue.push(e); known[e.id] = { ...e, local: 1 }; }); save(); render(true); sync(); return ids.length; };
   const live = f => derive().list.filter(e => !derive().dead.has(e.id) && f(e)).map(e => e.id);
+  // ✎ Edit table
+  const forget = row => { edits = Object.fromEntries(Object.entries(edits).filter(([k]) => k !== row)); };
+  $$('[data-row]').forEach(i => i.oninput = () => { (edits[i.dataset.row] ||= {})[i.dataset.k] = i.value; });
+  const rowIds = (t, p) => live(e => e.team === t && pzOf(e) === p && ['start', 'solved', 'hint', 'timeup'].includes(e.type));
+  const val = (row, k) => edits[row]?.[k] ?? $(`[data-row="${row}"][data-k="${k}"]`)?.value ?? '';
+  const at = v => { if (!v) return null; const [h, m, s] = v.split(':').map(Number); const dt = new Date(now()); dt.setHours(h, m, s || 0, 0); return dt.getTime(); };
+  $$('[data-esave]').forEach(b => b.onclick = () => {
+    const row = b.dataset.esave, [t, p] = row.split('|');
+    const st = at(val(row, 's')), so = at(val(row, 'v')), en = at(val(row, 'e')), hn = Math.max(0, Math.min(20, parseInt(val(row, 'h'), 10) || 0));
+    if (st != null && so != null && so < st) return toast('Solved is before Start: check the times');
+    if (st != null && en != null && en < st) return toast('Ended is before Start: check the times');
+    if (so != null && en != null) return toast('Fill Solved OR Ended, not both');
+    two('esave|' + row, () => {
+      const src = me.role === 'admin' ? 'admin' : 'fix', base = { team: t, pz: p, src };
+      voidMany(rowIds(t, p));
+      if (st != null) record('start', base, st);
+      if (so != null) record('solved', base, so);
+      if (en != null) record('timeup', base, en);
+      const h0 = st ?? so ?? en ?? now();
+      for (let i = 0; i < hn; i++) record('hint', base, Math.min(h0 + 1000 * (i + 1), so ?? Infinity));
+      forget(row); render(true); toast(t + ' · ' + PZ(p).name + ' saved');
+    });
+  });
+  $$('[data-eclear]').forEach(b => b.onclick = () => { const row = b.dataset.eclear, [t, p] = row.split('|');
+    two('eclr|' + row, () => { const n = voidMany(rowIds(t, p)); forget(row); render(true); toast(n ? t + ' · ' + PZ(p).name + ' cleared' : 'Nothing to clear'); }); });
   const two = (key, fn) => { if (armed !== key) return arm(key); armed = null; fn(); };
   const clr = $('#clr');
   if (clr) { $('#clteam').onchange = e => { clSel.t = e.target.value; armed = null; }; $('#clpz').onchange = e => { clSel.p = e.target.value; armed = null; }; }
