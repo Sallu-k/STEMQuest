@@ -21,18 +21,24 @@ let clock = get('clock') || { off: 0, rtt: 9e9, at: 0 };
 let queue = get('queue') || [];           // taps not yet accepted by the server
 let known = get('known') || {};           // every event we know of, by id
 let cfg = get('cfg');                     // settings from the server (null → defaults)
+let sides = get('sides') || {};          // Boys / Girls per team colour, from the server
 let next = get('next') || 0, epoch = get('epoch') ?? 0, lastOk = get('lastOk') || 0, seenMsg = get('seenMsg') || 0;
 let online = false, devices = [], tab = null, sel = get('sel') || {}, armed = null, lastErr = '', draft = null;
 const now = () => Date.now() + clock.off;
-const save = () => { put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); };
+const save = () => { put('queue', queue); put('known', known); put('next', next); put('clock', clock); put('epoch', epoch); put('lastOk', lastOk); put('sel', sel); put('seenMsg', seenMsg); put('cfg', cfg); put('sides', sides); };
 
 /* ---------------- settings ---------------- */
-const CFG = () => cfg || C.DEFAULT_CFG;
+const CFG = () => { const c = cfg || C.DEFAULT_CFG; if (!c.routes) c.routes = JSON.parse(JSON.stringify(C.DEFAULT_CFG.routes)); return c; };
 const PZ = id => CFG().puzzles.find(p => p.id === id) || { id, name: id, venue: '' };
 const LIM = () => CFG().limitMin * 60e3, END = () => (CFG().limitMin + CFG().extraMin) * 60e3;
 const roundPuzzles = () => CFG().puzzles.filter(p => !p.hall);
 const hallPuzzles = () => CFG().puzzles.filter(p => p.hall);
-const orderOf = team => (CFG().order[team] || []).filter(id => CFG().puzzles.some(p => p.id === id));
+const sideOf = t => sides[t] || (me?.role === 'team' && me.team === t ? me.side : '') || '';
+const sameSide = t => TEAMS.filter(x => sideOf(x) && sideOf(x) === sideOf(t));
+const slotOf = t => sameSide(t).indexOf(t) % 2;                     // 0 → route 1, 1 → route 2
+const sideWarn = s => { const n = TEAMS.filter(t => sideOf(t) === s).length; return n > 2 ? n + ' teams chose ' + s : ''; };
+const orderOf = team => !sideOf(team) ? [] : (CFG().routes[sideOf(team)]?.[slotOf(team)] || []).filter(id => CFG().puzzles.some(p => p.id === id));
+const sideTxt = t => sideOf(t) ? sideOf(t) + ' · route ' + (slotOf(t) + 1) : 'Boys or girls?';
 const pzOf = e => e.pz || C.ROOM2PZ[e.room] || String(e.room || '').toLowerCase();
 
 /* ---------------- network ---------------- */
@@ -60,6 +66,7 @@ async function sync() {
   if (busy || !me) return;
   busy = true;
   try {
+    if (me.role === 'team' && me.side && get('sidePending')) { const r = await api('POST', '/api/side', { team: me.team, side: me.side }); sides = r.side; put('sidePending', null); }
     if (queue.length || Date.now() - lastBeat > 30e3) {
       const batch = queue.slice(0, 100), t0 = Date.now();
       const r = await api('POST', '/api/events', { events: batch, device: { id: dev, by: me.name, role: me.role, room: me.team || (me.role === 'hall' ? 'SH2' : ''), off: Math.round(clock.off), pending: queue.length - batch.length } });
@@ -70,6 +77,7 @@ async function sync() {
     }
     const t0 = Date.now(), g = await api('GET', '/api/events?after=' + next);
     tick(g.now, t0, Date.now());
+    if (g.side) { if (me.role === 'team' && me.side && sides[me.team] === me.side && g.side[me.team] && g.side[me.team] !== me.side) { me.side = g.side[me.team]; put('me', me); toast(me.team + ' is now marked ' + me.side + ' by the head coordinator'); } sides = g.side; }
     if (g.cfg && (!cfg || g.cfg.v !== cfg.v)) { cfg = g.cfg; if (!draft) toast('Puzzle settings updated'); }
     if (g.reset || g.epoch !== epoch) {           // admin wiped the rehearsal data: start again from a clean slate
       const fresh = g.epoch !== epoch;
@@ -220,11 +228,14 @@ function control(d, team, pz, compact) {
 /* ---------------- screens ---------------- */
 function viewLogin() {
   const pick = get('pick') || {};
-  const tb = t => `<button class="tpick ${pick.role === 'team' && pick.team === t ? 'sel' : ''}" data-role="team" data-team="${t}" style="--tc:${C.TEAMS[t].c};--ti:${C.TEAMS[t].ink}"><b>${t}</b><small>${C.TEAMS[t].side}</small></button>`;
+  const tb = t => `<button class="tpick ${pick.role === 'team' && pick.team === t ? 'sel' : ''}" data-role="team" data-team="${t}" style="--tc:${C.TEAMS[t].c};--ti:${C.TEAMS[t].ink}"><b>${t}</b><small>${sides[t] || '&nbsp;'}</small></button>`;
+  const sb = s => `<button class="${pick.side === s ? 'sel' : ''}" data-side="${s}">${s === 'Boys' ? '👦' : '👧'} ${s}</button>`;
   return `<div class="hero"><div class="logo">STEM<span>QUEST</span></div><div class="tag">Round 3 · Live</div></div>
   <div class="card">
   <label>Your name</label><input id="lname" autocomplete="name" value="${esc(pick.name || '')}" placeholder="e.g. Ayaan">
   <label>Which team do you walk with?</label><div class="tgrid">${TEAMS.map(tb).join('')}</div>
+  ${pick.role === 'team' && pick.team ? `<label>Is ${pick.team} a boys’ or girls’ team?</label><div class="sides" style="--tc:${C.TEAMS[pick.team].c}">${sb('Boys')}${sb('Girls')}</div>
+  <p class="note">${pick.side ? 'Venues for ' + pick.side.toLowerCase() + ' are given automatically.' : 'The venues are given by this.'}</p>` : ''}
   <div class="roles"><button data-role="hall" class="${pick.role === 'hall' ? 'sel' : ''}">🏛 Seminar Hall 2<small>hostage crossword · all teams</small></button>
   <button data-role="admin" class="${pick.role === 'admin' ? 'sel' : ''}">⭐ Head coordinator<small>board · scores · setup</small></button></div>
   <div style="display:${pick.role === 'admin' || pick.needPin ? 'block' : 'none'}"><label>${pick.role === 'admin' ? 'Admin code' : 'Volunteer PIN'}</label><input id="lpin" type="password" inputmode="numeric" autocomplete="off"></div>
@@ -235,16 +246,20 @@ function viewLogin() {
 }
 function bindLogin() {
   const pick = get('pick') || {};
-  $$('[data-role]').forEach(b => b.onclick = () => { pick.role = b.dataset.role; pick.team = b.dataset.team || ''; pick.name = $('#lname').value; put('pick', pick); render(true); });
+  $$('[data-role]').forEach(b => b.onclick = () => { if (pick.team !== (b.dataset.team || '')) pick.side = sides[b.dataset.team] || ''; pick.role = b.dataset.role; pick.team = b.dataset.team || ''; pick.name = $('#lname').value; put('pick', pick); render(true); });
+  $$('[data-side]').forEach(b => b.onclick = () => { pick.side = b.dataset.side; pick.name = $('#lname').value; put('pick', pick); render(true); });
+  if (!bindLogin.asked) { bindLogin.asked = 1; api('GET', '/api/side').then(r => { sides = r.side || {}; put('sides', sides); if (!pick.side && sides[pick.team]) pick.side = sides[pick.team], put('pick', pick); render(true); }).catch(() => { }); }
   $('#lgo').onclick = async () => {
     const name = $('#lname').value.trim(), pin = $('#lpin').value.trim(), err = $('#lerr');
     if (!name) return err.textContent = 'Enter your name.';
     if (!pick.role) return err.textContent = 'Choose your team, the hall, or head coordinator.';
+    if (pick.role === 'team' && !pick.side) return err.textContent = 'Choose Boys or Girls for ' + pick.team + '.';
     err.textContent = 'Checking…';
     try {
       const r = await api('POST', '/api/login', {}, pin);
       if (pick.role === 'admin' && r.role !== 'admin') return err.textContent = 'Wrong admin code.';
-      me = { name, role: pick.role, team: pick.role === 'team' ? pick.team : '', pin };
+      me = { name, role: pick.role, team: pick.role === 'team' ? pick.team : '', side: pick.role === 'team' ? pick.side : '', pin };
+      if (me.role === 'team') put('sidePending', true);
       put('me', me); pick.name = name; put('pick', pick);
       await measureClock();
       if (get('epochSeen') !== epoch) { known = {}; next = 0; }
@@ -260,6 +275,10 @@ function bindLogin() {
 
 function viewTeam(d) {
   const team = me.team, T = C.TEAMS[team], order = orderOf(team);
+  if (!sideOf(team)) return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>&nbsp;</span></div>
+    <div class="card" style="margin-top:12px"><label style="margin-top:0">Is ${team} a boys’ or girls’ team?</label><div class="sides" style="--tc:${T.c}"><button data-myside="Boys">👦 Boys</button><button data-myside="Girls">👧 Girls</button></div>
+    <p class="note">The venues are given by this.</p></div>`;
+  if (!order.length) return `<div class="card">No route is set for ${esc(sideOf(team))}. Ask the head coordinator.</div>`;
   const firstOpen = order.find(p => !FINAL.has(d.cell(team, p).s));
   const running = order.find(p => ['running', 'extra'].includes(d.cell(team, p).s));
   let cur = sel[team] && CFG().puzzles.some(p => p.id === sel[team]) ? sel[team] : (running || firstOpen || order[order.length - 1]);
@@ -270,7 +289,8 @@ function viewTeam(d) {
   const after = FINAL.has(c.s) ? (nxt ? `<button class="btn next" data-sel="${nxt}">Next: ${esc(PZ(nxt).venue)} · ${esc(PZ(nxt).name)} →</button>`
     : `<div class="card center doneall">🏁 All puzzles done.<br><small>Walk the team back to Seminar Hall 2.</small></div>`) : '';
   const others = CFG().puzzles.filter(p => !p.hall && !order.includes(p.id));
-  return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>${T.side} · ${order.filter(p => FINAL.has(d.cell(team, p).s)).length} of ${order.length} done</span></div>
+  return `<div class="tband" style="--tc:${T.c};--ti:${T.ink}"><b>${team}</b><span>${sideOf(team)} · ${order.filter(p => FINAL.has(d.cell(team, p).s)).length} of ${order.length} done</span></div>
+  ${sideWarn(sideOf(team)) ? `<p class="warnl center">⚠ ${sideWarn(sideOf(team))}: tell the head coordinator</p>` : ''}
   <div class="steps">${steps}</div>
   <div class="card pz" style="--tc:${T.c}">
     <div class="pzh"><small>${idx >= 0 ? 'Puzzle ' + (idx + 1) + ' of ' + order.length : 'Extra puzzle'} · ${esc(P.venue)}</small><h1>${esc(P.name)}</h1></div>
@@ -284,7 +304,7 @@ function viewHall(d) {
   return hp.map(p => { const idle = TEAMS.filter(t => d.cell(t, p.id).s === 'none'); return `<h2>${esc(p.venue)} · ${esc(p.name)}</h2>
   ${idle.length > 1 ? btn('all|' + p.id, 'go', `▶ Start all ${idle.length} teams now`, `data-all="${p.id}"`) : ''}<div class="hgrid" style="margin-top:10px">${TEAMS.map(t => {
     const T = C.TEAMS[t], s = d.cell(t, p.id).s;
-    return `<div class="card hcard s-${s}" style="--tc:${T.c}"><div class="hct"><span class="dot" style="background:${T.c}"></span><b>${t}</b><small>${T.side}</small></div>${control(d, t, p.id, true)}</div>`;
+    return `<div class="card hcard s-${s}" style="--tc:${T.c}"><div class="hct"><span class="dot" style="background:${T.c}"></span><b>${t}</b><small>${sideOf(t)}</small></div>${control(d, t, p.id, true)}</div>`;
   }).join('')}</div>`; }).join('');
 }
 function cellHtml(c, sc) {
@@ -299,7 +319,7 @@ function viewBoard(d) {
   const live = TEAMS.map(t => { const p = P.find(p => ['running', 'extra'].includes(d.cell(t, p.id).s)); return p ? { t, p, c: d.cell(t, p.id) } : null; }).filter(Boolean);
   return `<h2>Running now</h2>${live.length ? `<div class="live">${live.map(({ t, p, c }) => `<div class="lv ${c.s}" style="--tc:${C.TEAMS[t].c}"><b>${t}</b><span>${esc(p.name)}</span><strong data-since="${c.start}">${mmss(now() - c.start)}</strong></div>`).join('')}</div>` : '<p class="note">No timer running.</p>'}
   <h2>Board</h2><div class="card scroll"><table class="board"><tr><th></th>${P.map(p => `<th>${esc(p.name)}<small>${esc(p.venue)}</small></th>`).join('')}${admin ? '<th>Total</th>' : ''}</tr>
-  ${TEAMS.map(t => `<tr><td class="tn"><span class="dot" style="background:${C.TEAMS[t].c}"></span>${t}</td>${P.map(p => cellHtml(d.cell(t, p.id), admin ? S[t].by[p.id] : null)).join('')}${admin ? `<td class="total">${S[t].total}</td>` : ''}</tr>`).join('')}</table>
+  ${TEAMS.map(t => `<tr><td class="tn"><span class="dot" style="background:${C.TEAMS[t].c}"></span>${t}<small class="dim" style="display:block;font-weight:600;font-size:11px;margin-left:18px">${sideOf(t)}</small></td>${P.map(p => cellHtml(d.cell(t, p.id), admin ? S[t].by[p.id] : null)).join('')}${admin ? `<td class="total">${S[t].total}</td>` : ''}</tr>`).join('')}</table>
   <p class="note">✔ solved (time) · ⏱ running · ✖ not solved · 💡 hints${admin ? ' · small number = points' : ''}</p></div>
   ${admin ? `<button class="btn sec" id="bigscreen">📺 Big screen (projector)</button>` : ''}`;
 }
@@ -323,9 +343,15 @@ function viewSetup() {
     <label class="ck"><input type="checkbox" data-f="hall" data-i="${i}" ${p.hall ? 'checked' : ''}> SH2 phone</label><button class="mini" data-delp="${i}">✖</button></div>`).join('')}
     <button class="mini" id="addp">+ Add puzzle</button>
     <p class="note">“SH2 phone” = recorded by the Seminar Hall phone for all 4 teams (the hostage crossword).</p></div>
-  <h2>Each team’s order</h2><div class="card">${TEAMS.map(t => `<div class="orow"><span class="dot" style="background:${C.TEAMS[t].c}"></span><b>${t}</b>
-    ${(K.order[t] || []).map((id, j) => `<select data-ord="${t}" data-j="${j}">${opts(id, K.puzzles.filter(p => !p.hall))}</select>`).join('')}
-    <button class="mini" data-oadd="${t}">+</button>${(K.order[t] || []).length ? `<button class="mini" data-odel="${t}">−</button>` : ''}</div>`).join('')}</div>
+  <h2>Teams</h2><div class="card">${TEAMS.map(t => `<div class="orow"><span class="dot" style="background:${C.TEAMS[t].c}"></span><b>${t}</b>
+    <div class="sides sm" style="--tc:${C.TEAMS[t].c}">${['Boys', 'Girls'].map(s => `<button class="${sides[t] === s ? 'sel' : ''}" data-aside="${t}|${s}">${s}</button>`).join('')}</div>
+    <small class="dim">${sides[t] ? 'route ' + (slotOf(t) + 1) : 'not chosen yet'}</small></div>`).join('')}
+    ${['Boys', 'Girls'].map(sideWarn).filter(Boolean).map(w => `<p class="warnl">⚠ ${w}</p>`).join('')}
+    <p class="note">The team’s volunteer chooses this at login. A change here applies at once.</p></div>
+  <h2>Routes (Venue 1 → 2 → 3)</h2><div class="card">${['Boys', 'Girls'].flatMap(s => [0, 1].map(i => `<div class="orow"><b>${s} ${i + 1}</b>
+    ${(K.routes[s][i] || []).map((id, j) => `<select data-rt="${s}|${i}" data-j="${j}">${opts(id, K.puzzles.filter(p => !p.hall))}</select>`).join('')}
+    <button class="mini" data-radd="${s}|${i}">+</button>${(K.routes[s][i] || []).length ? `<button class="mini" data-rdel="${s}|${i}">−</button>` : ''}</div>`)).join('')}
+    <p class="note">Route 1 goes to the first boys’ (or girls’) team in the order Blue, Yellow, Red, Green; route 2 to the other.</p></div>
   <h2>Timer and points</h2><div class="card"><div class="grid3">
     <label>Main time (min)<input type="number" data-r="limitMin" value="${K.limitMin}"></label>
     <label>Extra time (min)<input type="number" data-r="extraMin" value="${K.extraMin}"></label>
@@ -333,7 +359,7 @@ function viewSetup() {
     <label>Points 1st–4th<input data-r="points" value="${K.points.join(', ')}"></label>
     <label>Not solved<input type="number" data-r="unfinished" value="${K.unfinished}"></label></div></div>
   <div class="row2"><button class="btn go" id="savecfg">Save for every phone</button><button class="btn sec" id="undocfg">Discard changes</button></div>
-  <p class="note">Records are kept per puzzle, so renaming a puzzle or changing the order never loses times already recorded.</p>`;
+  <p class="note">Records are kept per puzzle, so renaming a puzzle or changing a route never loses times already recorded.</p>`;
 }
 function viewLog(d) {
   const rows = d.list.filter(e => e.type !== 'msg').slice().reverse().slice(0, 400), k = id => 'void|' + id;
@@ -387,7 +413,7 @@ function render(force) {
   const where = me.role === 'admin' ? 'Head coordinator' : me.role === 'hall' ? 'Seminar Hall 2' : me.team + ' team';
   const tc = me.role === 'team' ? C.TEAMS[me.team].c : 'var(--acc)';
   $('#hdr').innerHTML = `<span class="mark" style="background:${tc}"></span><div class="who"><b>${esc(where)}</b><small>${esc(me.name)} · synced ${ago(lastOk)}${lastErr ? ' · ' + esc(lastErr) : ''}</small></div>
-    <a href="#" data-files class="hbtn" title="Puzzle files">📁</a><span id="clock">${hms(now())}</span>${st}<a href="#" id="logout" class="hbtn" title="Log out">⎋</a>`;
+    <a href="#" data-files class="hbtn" title="Puzzle files">📁</a><span id="clock">${hms(now())}</span>${st}<a href="#" id="logout" class="swbtn" title="Log out / change team">Switch</a>`;
   $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}"><i>${i}</i>${l}</button>`).join('');
   document.body.classList.toggle('screen', location.hash.startsWith('#screen'));
   if (location.hash.startsWith('#screen')) { $('#view').innerHTML = viewScreen(d); paintRings(); $('#exitscr').onclick = e => { e.preventDefault(); location.hash = ''; document.exitFullscreen?.().catch(() => { }); render(true); }; return; }
@@ -403,8 +429,9 @@ function bindCommon() {
 function arm(key) { armed = key; render(true); setTimeout(() => { if (armed === key) { armed = null; render(); } }, 3000); }
 function bind(d) {
   $$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; armed = null; if (tab !== 'setup') draft = null; render(true); scrollTo(0, 0); });
-  $('#logout').onclick = e => { e.preventDefault(); if (queue.length) return toast('Wait: ' + queue.length + ' taps not uploaded yet'); if (confirm('Log out?')) { me = null; put('me', null); render(true); } };
+  $('#logout').onclick = e => { e.preventDefault(); if (queue.length) return toast('Wait: ' + queue.length + ' taps not uploaded yet'); if (confirm('Log out of this phone? (to change team or role)')) { me = null; put('me', null); render(true); } };
   $$('[data-sel]').forEach(b => b.onclick = () => { sel[me.team] = b.dataset.sel; armed = null; save(); render(true); scrollTo(0, 0); });
+  $$('[data-myside]').forEach(b => b.onclick = () => { me.side = b.dataset.myside; put('me', me); put('sidePending', true); render(true); sync(); });
   $$('[data-act]').forEach(b => b.onclick = () => {
     const { act, team, pz, key } = b.dataset;
     if (b.dataset.confirm && armed !== key) return arm(key);
@@ -447,15 +474,22 @@ function bind(d) {
   bindSetup();
   $$('#view input,#view textarea,#view select').forEach(el => el.addEventListener('blur', () => setTimeout(() => { if (deferred) render(); }, 50)));
 }
+const eachRoute = (K, f) => ['Boys', 'Girls'].forEach(s => K.routes[s] = [0, 1].map(i => f(K.routes[s][i] || [])));
 function bindSetup() {
   if (tab !== 'setup' || !draft) return;
   const K = draft, slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'puzzle').slice(0, 20);
-  $$('[data-f]').forEach(el => el.oninput = el.onchange = () => { const p = K.puzzles[el.dataset.i]; if (el.type === 'checkbox') { p.hall = el.checked; TEAMS.forEach(t => K.order[t] = (K.order[t] || []).filter(id => !K.puzzles.find(x => x.id === id)?.hall)); render(true); } else p[el.dataset.f] = el.value; });
-  $$('[data-delp]').forEach(b => b.onclick = () => { const p = K.puzzles[b.dataset.delp]; if (!confirm('Remove “' + p.name + '”? Its records are kept.')) return; K.puzzles.splice(b.dataset.delp, 1); TEAMS.forEach(t => K.order[t] = (K.order[t] || []).filter(id => id !== p.id)); render(true); });
+  $$('[data-f]').forEach(el => el.oninput = el.onchange = () => { const p = K.puzzles[el.dataset.i]; if (el.type === 'checkbox') { p.hall = el.checked; eachRoute(K, r => r.filter(id => !K.puzzles.find(x => x.id === id)?.hall)); render(true); } else p[el.dataset.f] = el.value; });
+  $$('[data-delp]').forEach(b => b.onclick = () => { const p = K.puzzles[b.dataset.delp]; if (!confirm('Remove “' + p.name + '”? Its records are kept.')) return; K.puzzles.splice(b.dataset.delp, 1); eachRoute(K, r => r.filter(id => id !== p.id)); render(true); });
   $('#addp').onclick = () => { const name = prompt('Puzzle name'); if (!name) return; let id = slug(name), n = 2; while (K.puzzles.some(p => p.id === id)) id = slug(name).slice(0, 17) + '-' + n++; K.puzzles.push({ id, name, venue: '' }); render(true); };
-  $$('[data-ord]').forEach(s => s.onchange = () => { K.order[s.dataset.ord][s.dataset.j] = s.value; });
-  $$('[data-oadd]').forEach(b => b.onclick = () => { const t = b.dataset.oadd, rp = K.puzzles.filter(p => !p.hall); if (!rp.length) return; (K.order[t] ||= []).push(rp.find(p => !K.order[t].includes(p.id))?.id || rp[0].id); render(true); });
-  $$('[data-odel]').forEach(b => b.onclick = () => { K.order[b.dataset.odel].pop(); render(true); });
+  const R = k => { const [s, i] = k.split('|'); return (K.routes[s][i] ||= []); };
+  $$('[data-rt]').forEach(s => s.onchange = () => { R(s.dataset.rt)[s.dataset.j] = s.value; });
+  $$('[data-radd]').forEach(b => b.onclick = () => { const r = R(b.dataset.radd), rp = K.puzzles.filter(p => !p.hall); if (!rp.length) return; r.push(rp.find(p => !r.includes(p.id))?.id || rp[0].id); render(true); });
+  $$('[data-rdel]').forEach(b => b.onclick = () => { R(b.dataset.rdel).pop(); render(true); });
+  $$('[data-aside]').forEach(b => b.onclick = async () => {
+    const [t, s] = b.dataset.aside.split('|'), side = sides[t] === s ? '' : s;
+    try { sides = (await api('POST', '/api/side', { team: t, side })).side; save(); toast(t + ': ' + (side || 'not chosen')); render(true); }
+    catch (e) { toast(e.status ? 'Not saved: ' + e.message : 'No connection: not saved'); }
+  });
   $$('[data-r]').forEach(el => el.oninput = () => { const f = el.dataset.r; K[f] = f === 'points' ? el.value.split(/[ ,]+/).filter(Boolean).map(Number) : Number(el.value); });
   $('#undocfg').onclick = () => { draft = null; render(true); };
   $('#savecfg').onclick = async () => {

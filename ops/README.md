@@ -46,9 +46,9 @@ for the team whose timer is running on that puzzle (or tap the team colour).
 
 ## The day before
 
-- Every volunteer opens the site **on good Wi-Fi**, enters their name, taps their team colour, Start. This also checks the phone’s clock.
+- Every volunteer opens the site **on good Wi-Fi**, enters their name, taps their team colour, then **Boys** or **Girls** (this gives the venues), Start. This also checks the phone’s clock.
   Then browser menu → **Add to Home screen**. Keep the phone charged; the screen stays on while the timer shows.
-- Head coordinator: ⚙ **Setup** → check the puzzle list and each team’s order. Save.
+- Head coordinator: ⚙ **Setup** → check each team’s Boys/Girls, the puzzle list and the 4 routes. Save.
 - Rehearse with fake taps. Watch **Phones**: everyone should show ✓.
 - Then **Records → Wipe all records** (settings are kept). Unsent rehearsal taps are refused automatically.
 
