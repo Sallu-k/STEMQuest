@@ -1,7 +1,0 @@
-{
-  "name": "stemquest-ops",
-  "private": true,
-  "type": "module",
-  "scripts": { "dev": "node dev.mjs" },
-  "engines": { "node": ">=20" }
-}
