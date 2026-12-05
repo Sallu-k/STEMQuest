@@ -16,7 +16,7 @@ function check(e, role, epoch, now) {
   if (e.ep !== epoch) return 'from an old session (before reset)';
   if (TEAM_TYPES.has(e.type) && (!TEAMS.has(e.team) || !(PZ.test(e.pz || '') || PZ.test(String(e.room || '').toLowerCase())))) return 'team or puzzle missing';
   if ((e.type === 'undo' || e.type === 'void') && typeof e.ref !== 'string') return 'nothing to undo';
-  if (e.type === 'void' && role !== 'admin') return 'only admin can void';
+  // volunteers are trusted to cross out their own team's mistakes (every void carries their name and stays visible)
   if (e.type === 'msg' && (typeof e.text !== 'string' || !e.text.trim())) return 'empty message';
   if (e.type === 'msg' && e.to === 'all' && role !== 'admin') return 'only admin can message everyone';
   if (e.src === 'admin' && role !== 'admin') return 'only admin can enter corrections';

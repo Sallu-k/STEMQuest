@@ -162,18 +162,25 @@ function derive() {
     if (e.type === 'undo') { const r = known[e.ref]; if (r && r.dev === e.dev && e.t - r.t <= C.UNDO_MS + 5e3) dead.add(e.ref); }
   }
   const cells = {};
-  const blank = (t, p) => ({ team: t, pz: p, start: null, solved: null, timeup: null, hints: 0, hintT: [], src: '' });
+  const blank = (t, p) => ({ team: t, pz: p, start: null, solved: null, timeup: null, hints: 0, hintT: [], src: '', lap: [] });
+  const ignored = new Set();   // puzzle-laptop solves that did not count (that team never started that puzzle)
   for (const e of list) {
     if (dead.has(e.id) || !e.team || !['start', 'solved', 'hint', 'timeup'].includes(e.type)) continue;
     const p = pzOf(e), c = cells[e.team + '|' + p] ||= blank(e.team, p);
     if (e.type === 'start' && c.start == null) c.start = e.t;
-    if (e.type === 'solved' && (c.solved == null || e.t < c.solved)) { c.solved = e.t; c.src = e.src || 'phone'; }   // earliest solve counts (phone or puzzle laptop)
+    if (e.type === 'solved' && e.src === 'puzzle') c.lap.push(e);   // laptop solves are checked below, once the start is known
+    else if (e.type === 'solved' && (c.solved == null || e.t < c.solved)) { c.solved = e.t; c.src = e.src || 'phone'; }   // earliest solve counts (phone or puzzle laptop)
     if (e.type === 'timeup' && c.timeup == null) c.timeup = e.t;
     if (e.type === 'hint') c.hintT.push(e.t);
   }
+  // a puzzle laptop only knows which team is at it from the timers, so its solve counts only if this team STARTED this puzzle
+  for (const c of Object.values(cells)) for (const e of c.lap) {
+    if (c.start == null || e.t < c.start - 1000) { ignored.add(e.id); continue; }
+    if (c.solved == null || e.t < c.solved) { c.solved = e.t; c.src = 'puzzle'; }
+  }
   const msgs = list.filter(e => e.type === 'msg' && !dead.has(e.id));
   const cell = (t, p) => { const c = cells[t + '|' + p] || blank(t, p); c.hints = c.hintT.filter(h => c.solved == null || h <= c.solved).length; return { ...c, ...statusOf(c) }; };   // a hint after the solve cannot have helped: not counted
-  return { list, dead, msgs, cell };
+  return { list, dead, msgs, cell, ignored };
 }
 function scores(d) {
   const K = CFG(), S = {}, per = {};
@@ -424,7 +431,7 @@ function viewLog(d) {
   <button class="btn sec" id="cadd">Add (marked as admin correction)</button>
   <p class="note">To remove a wrong record, tap ✖ next to it. Nothing is ever deleted: it is crossed out and kept.</p></div>
   <h2>All records (newest first)</h2><div class="card scroll"><table class="log"><tr><th>Time</th><th>What</th><th>Team</th><th>Puzzle</th><th>By</th><th></th></tr>
-  ${rows.map(e => `<tr class="${d.dead.has(e.id) ? 'void' : ''}"><td>${hms(e.t)}</td><td>${e.type}${e.src ? ' <small>(' + esc(e.src) + ')</small>' : ''}${e.local ? ' ⏳' : ''}</td><td>${esc(e.team || '')}</td><td>${e.team ? esc(PZ(pzOf(e)).name) : ''}</td><td>${esc(e.by)}</td>
+  ${rows.map(e => `<tr class="${d.dead.has(e.id) ? 'void' : ''}"><td>${hms(e.t)}</td><td>${e.type}${e.src ? ' <small>(' + esc(e.src) + ')</small>' : ''}${e.local ? ' ⏳' : ''}${d.ignored.has(e.id) ? ' <small style="color:var(--bad)">not counted: no START</small>' : ''}</td><td>${esc(e.team || '')}</td><td>${e.team ? esc(PZ(pzOf(e)).name) : ''}</td><td>${esc(e.by)}</td>
     <td>${['undo', 'void'].includes(e.type) || d.dead.has(e.id) ? '' : `<button class="mini ${armed === k(e.id) ? 'armed' : ''}" data-void="${e.id}">${armed === k(e.id) ? 'sure?' : '✖'}</button>`}</td></tr>`).join('') || '<tr><td colspan="6">No records yet</td></tr>'}</table></div>
   <h2>Clear and restart</h2><div class="card">
     <label style="margin-top:0">Clear timers (they can start again)</label>
@@ -438,7 +445,27 @@ function viewLog(d) {
     <p class="note">Settings = puzzles, routes, timer and scoring.</p>
     <button class="btn warn" id="reset">Wipe all records (after the rehearsal)</button><p class="note">Starts a fresh session on every phone. Settings and Boys/Girls are kept.</p>
     <button class="btn warn" id="fullreset" style="background:linear-gradient(180deg,#8a0303,#4d0207)">☠ Full restart: everything</button>
-    <p class="note">Records, messages, Boys/Girls and settings. Volunteers stay logged in.</p></div>`;
+    <p class="note">Records, messages, Boys/Girls and settings. Every other phone wipes itself and logs out. Needs the wipe code.</p></div>`;
+}
+// ✎ Fix: volunteers correct their own records (team phone: its team; Seminar Hall 2 phone: the hall puzzle). Nothing is deleted:
+// a wrong record is crossed out and stays visible, and every fix carries the volunteer's name.
+const mineRec = e => e && e.team && (me.role === 'team' ? e.team === me.team : me.role === 'hall' ? !!PZ(pzOf(e)).hall : true);
+function viewFix(d) {
+  const rows = d.list.filter(e => e.type !== 'msg' && (mineRec(e) || (['void', 'undo'].includes(e.type) && mineRec(known[e.ref])))).slice().reverse().slice(0, 200), k = id => 'void|' + id;
+  const teams = me.role === 'team' ? [me.team] : TEAMS, pzs = me.role === 'hall' ? hallPuzzles() : CFG().puzzles.filter(p => !p.hall);
+  return `<h2>Fix a mistake</h2><div class="card">
+  <p class="note" style="margin-top:0">Wrong tap? Tap ✖ next to it below. Puzzle has to start again? Clear its timer. Forgot to tap? Add it with the time from the paper slip.</p>
+  <label>Clear a timer (that puzzle starts fresh)</label>
+  <div class="row2"><select id="clteam">${teams.map(t => `<option ${clSel.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+  <select id="clpz">${pzs.map(p => `<option value="${p.id}" ${clSel.p === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+  <button class="btn sec ${armed === 'clr' ? 'armed' : ''}" id="clr">${armed === 'clr' ? 'Tap again to clear' : '⟲ Clear this timer'}</button>
+  <label>Add a missed tap</label>
+  <div class="row2"><select id="cteam">${teams.map(t => `<option>${t}</option>`).join('')}</select><select id="cpz">${pzs.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+  <div class="row2" style="margin-top:8px"><select id="ctype"><option value="start">start</option><option value="solved">solved</option><option value="timeup">ended, not solved</option><option value="hint">hint</option></select><input id="ctime" type="time" step="1"></div>
+  <button class="btn sec" id="cadd">Add (marked as a volunteer fix)</button></div>
+  <h2>${me.role === 'team' ? esc(me.team) + ' records' : 'Seminar Hall 2 records'} (newest first)</h2><div class="card scroll"><table class="log"><tr><th>Time</th><th>What</th><th>Team</th><th>Puzzle</th><th>By</th><th></th></tr>
+  ${rows.map(e => { const r = ['void', 'undo'].includes(e.type) ? known[e.ref] : null; return `<tr class="${d.dead.has(e.id) ? 'void' : ''}"><td>${hms(e.t)}</td><td>${e.type === 'void' ? 'crossed out' : e.type}${e.src ? ' <small>(' + esc(e.src) + ')</small>' : ''}${e.local ? ' ⏳' : ''}${d.ignored.has(e.id) ? ' <small style="color:var(--bad)">not counted: no START</small>' : ''}</td><td>${esc((r || e).team || '')}</td><td>${esc(PZ(pzOf(r || e)).name)}</td><td>${esc(e.by)}</td>
+    <td>${['undo', 'void'].includes(e.type) || d.dead.has(e.id) ? '' : `<button class="mini ${armed === k(e.id) ? 'armed' : ''}" data-void="${e.id}">${armed === k(e.id) ? 'sure?' : '✖'}</button>`}</td></tr>`; }).join('') || '<tr><td colspan="6">No records yet</td></tr>'}</table></div>`;
 }
 function viewDevices() {
   const list = [...devices].sort((a, b) => (a.room || '').localeCompare(b.room || ''));
@@ -474,7 +501,7 @@ function render(force) {
   if (!me) { $('#hdr').innerHTML = ''; $('#nav').innerHTML = ''; $('#view').innerHTML = viewLogin(); bindLogin(); bindCommon(); return; }
   const d = derive();
   const tabs = me.role === 'admin' ? [['board', '▦', 'Board'], ['scores', '🏆', 'Scores'], ['setup', '⚙', 'Setup'], ['log', '☰', 'Records'], ['devices', '📱', 'Phones'], ['msgs', '✉', 'Msgs']]
-    : [['main', '⏱', me.role === 'hall' ? 'SH2' : 'Timer'], ...(CFG().showBoard ? [['board', '▦', 'Board']] : []), ['msgs', '✉', 'Msgs']];
+    : [['main', '⏱', me.role === 'hall' ? 'SH2' : 'Timer'], ...(CFG().showBoard ? [['board', '▦', 'Board']] : []), ['fix', '✎', 'Fix'], ['msgs', '✉', 'Msgs']];
   if (!tab || !tabs.some(t => t[0] === tab)) tab = tabs[0][0];
   const st = queue.length ? `<span class="chip wait">⏳ ${queue.length}</span>` : online ? '<span class="chip ok">● Live</span>' : '<span class="chip off">○ Offline</span>';
   const where = me.role === 'admin' ? 'Head coordinator' : me.role === 'hall' ? 'Seminar Hall 2' : me.team + ' team';
@@ -484,7 +511,7 @@ function render(force) {
   $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}"><i>${i}</i>${l}</button>`).join('');
   document.body.classList.toggle('screen', location.hash.startsWith('#screen'));
   if (location.hash.startsWith('#screen')) { $('#view').innerHTML = viewScreen(d); paintRings(); $('#exitscr').onclick = e => { e.preventDefault(); location.hash = ''; document.exitFullscreen?.().catch(() => { }); render(true); }; return; }
-  const V = { main: me.role === 'hall' ? viewHall : viewTeam, board: viewBoard, msgs: viewMsgs, scores: viewScores, setup: viewSetup, log: viewLog, devices: viewDevices };
+  const V = { main: me.role === 'hall' ? viewHall : viewTeam, board: viewBoard, msgs: viewMsgs, scores: viewScores, setup: viewSetup, log: viewLog, devices: viewDevices, fix: viewFix };
   $('#view').innerHTML = V[tab](d);
   paintRings();
   bind(d); bindCommon();
@@ -523,7 +550,7 @@ function bind(d) {
   if (ca) ca.onclick = () => {
     const tv = $('#ctime').value; if (!tv) return toast('Enter the time from the paper slip');
     const [h, m, s] = tv.split(':').map(Number), dt = new Date(now()); dt.setHours(h, m, s || 0, 0);
-    record($('#ctype').value, { team: $('#cteam').value, pz: $('#cpz').value, src: 'admin' }, dt.getTime());
+    record($('#ctype').value, { team: $('#cteam').value, pz: $('#cpz').value, src: me.role === 'admin' ? 'admin' : 'fix' }, dt.getTime());
     toast('Correction added');
   };
   const voidMany = ids => { if (!ids.length) return 0; ids.forEach(ref => { const e = { id: uid(), type: 'void', ref, t: Math.round(now()), dev, by: me.name, ep: epoch }; queue.push(e); known[e.id] = { ...e, local: 1 }; }); save(); render(true); sync(); return ids.length; };
@@ -531,7 +558,7 @@ function bind(d) {
   const two = (key, fn) => { if (armed !== key) return arm(key); armed = null; fn(); };
   const clr = $('#clr');
   if (clr) { $('#clteam').onchange = e => { clSel.t = e.target.value; armed = null; }; $('#clpz').onchange = e => { clSel.p = e.target.value; armed = null; }; }
-  if (clr) clr.onclick = () => { const t = clSel.t, p = clSel.p; two('clr', () => { const n = voidMany(live(e => e.team && ['start', 'solved', 'hint', 'timeup'].includes(e.type) && (!t || e.team === t) && (!p || pzOf(e) === p))); toast(n ? 'Cleared ' + n + ' records · ' + (t || 'all teams') + ' · ' + (p ? PZ(p).name : 'all puzzles') : 'Nothing to clear'); }); };
+  if (clr) clr.onclick = () => { const t = me.role === 'admin' ? clSel.t : $('#clteam').value, p = me.role === 'admin' ? clSel.p : $('#clpz').value; if (me.role !== 'admin' && (!t || !p)) return; two('clr', () => { const n = voidMany(live(e => e.team && ['start', 'solved', 'hint', 'timeup'].includes(e.type) && (!t || e.team === t) && (!p || pzOf(e) === p))); toast(n ? 'Cleared ' + n + ' records · ' + (t || 'all teams') + ' · ' + (p ? PZ(p).name : 'all puzzles') : 'Nothing to clear'); }); };
   const clm = $('#clm');
   if (clm) clm.onclick = () => two('clm', () => { const n = voidMany(live(e => e.type === 'msg')); toast(n ? 'Cleared ' + n + ' messages' : 'No messages'); });
   const clearSides = async () => { sides = (await api('POST', '/api/side', { clearAll: true })).side; save(); };
